@@ -33,6 +33,13 @@
   .bars { position:relative; height:6px; background:var(--orange); margin:18px 0; }
   .small { position:relative; font-family:'Space Mono', monospace; font-size:11px; margin-top:12px; text-align:center; }
 
+  #site { position:relative; display:flex; justify-content:space-between; align-items:center; margin-top:14px; min-height:50px; padding:0 16px;
+    border:2px solid #000; color:#000; text-decoration:none; font-weight:900; font-size:16px; letter-spacing:1px; box-sizing:border-box; }
+  #site span { font-family:'Space Mono', monospace; font-size:11px; letter-spacing:1px; font-weight:700; }
+  #site:active { background:#000; color:var(--paper); }
+  #sitePill { position:fixed; top:14px; right:14px; z-index:15; background:#000; color:var(--paper); text-decoration:none;
+    font-weight:900; font-size:13px; letter-spacing:1px; padding:8px 12px; border:1.5px solid var(--orange); }
+
   /* ---------- scanning overlay ---------- */
   #scan { position:fixed; inset:0; z-index:10; display:none; align-items:center; justify-content:center; pointer-events:none; }
   #scan.on { display:flex; }
@@ -74,6 +81,7 @@
   <div>
     <div class="bars"></div>
     <button id="go" type="button">開啟相機 START AR</button>
+    <a id="site" href="https://lightcube-cpshs.pages.dev/" target="_blank" rel="noopener">光影立方 官網<span>展覽資訊・3D 展場 →</span></a>
     <div class="small">需允許相機權限｜治平高中 商業與管理群 多媒體技術科</div>
   </div>
 </section>
@@ -82,6 +90,8 @@
   <div class="box"><i></i><i></i><i></i><i></i><div class="line"></div></div>
   <div class="label">對準酷卡正面或海報（海報請整張入鏡）</div>
 </div>
+
+<a id="sitePill" href="https://lightcube-cpshs.pages.dev/" target="_blank" rel="noopener">官網 ↗</a>
 
 <div id="msg" role="alert"></div>
 
