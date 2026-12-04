@@ -25,7 +25,7 @@ export const TARGETS = [
 export const UNLOCK = 6;
 
 /* 大螢幕中繼站網址（Cloudflare Worker）。本機測試留空 = 用同一台伺服器的 /api */
-export const RELAY = '';
+export const RELAY = 'https://lightcube-relay.114662.workers.dev';
 
 /* 6 種方塊人格 */
 export const TYPES = {
