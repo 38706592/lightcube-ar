@@ -1,5 +1,5 @@
 /* 共用：進度存檔、算人格、人格動畫、手機桌布、中繼站 */
-import { TARGETS, TYPES, TYPE_ORDER, QUESTIONS, UNLOCK, RELAY } from './config.js?v=1204k';
+import { TARGETS, TYPES, TYPE_ORDER, QUESTIONS, UNLOCK, RELAY } from './config.js?v=1204l';
 
 const KEY = 'lightcube_v2';
 export const need = () => Math.min(UNLOCK, TARGETS.length);
@@ -47,6 +47,25 @@ function iso(X, x, y, s, top, left, right, line = 'rgba(0,0,0,.85)', lw) {
 function cubeOf(X, x, y, s, col, k = 1) { iso(X, x, y, s, shade(col, 1.12 * k), shade(col, 0.78 * k), shade(col, 0.5 * k)); }
 function stripes(X, x, y, s, a) { X.save(); X.beginPath(); const w = s * 0.866; X.moveTo(x - w, y - s * 0.5); X.lineTo(x, y); X.lineTo(x, y + s); X.lineTo(x - w, y + s * 0.5); X.closePath(); X.clip(); X.fillStyle = `rgba(0,0,0,${a})`; for (let k = -s; k < s * 2; k += s / 5) X.fillRect(x - w, y - s + k, w, s / 12); X.restore(); }
 
+/* 印刷品同款的等角方塊：墨線、斜線／條紋，配色跟展板一樣 */
+const INK = '#16171B', PT = [OR, INK, BL], PB = [BL, '#F4F2EC', OR], PW = ['#FFFFFF', OR, INK];
+function pcube(X, x, y, s, cols, pats = [], line = INK) {   // (x,y) = 頂面前角
+  const w = s * 0.866, h = s * 0.5, F = [[[x, y - s], [x + w, y - h], [x, y], [x - w, y - h]], [[x - w, y - h], [x, y], [x, y + s], [x - w, y + h]], [[x + w, y - h], [x, y], [x, y + s], [x + w, y + h]]];
+  X.lineJoin = 'round';
+  F.forEach((f, i) => { X.beginPath(); f.forEach(([a, b], k) => (k ? X.lineTo(a, b) : X.moveTo(a, b))); X.closePath(); X.fillStyle = cols[i]; X.fill();
+    if (pats[i]) { X.save(); X.clip(); X.strokeStyle = INK; X.lineWidth = s * 0.05; for (let k = -2 * s; k < 2 * s; k += s * 0.16) { X.beginPath(); if (pats[i] === 's') { X.moveTo(x - 2 * s, y + k); X.lineTo(x + 2 * s, y + k); } else { X.moveTo(x + k, y - 2 * s); X.lineTo(x + k + 2 * s, y + 2 * s); } X.stroke(); } X.restore();
+      X.beginPath(); f.forEach(([a, b], k) => (k ? X.lineTo(a, b) : X.moveTo(a, b))); X.closePath(); }
+    X.strokeStyle = line; X.lineWidth = Math.max(1.2, s * 0.045); X.stroke(); });
+}
+// 展覽主視覺的 10 顆方塊金字塔（跟海報、閃電「空」同一組）；lift(i) = 每顆往上浮的量
+const PYR = [[0, 0, 0, PT, [0, 's']], [1, 0, 0, PB, [0, 0, 'h']], [0, 1, 0, PW], [2, 0, 0, PW, [0, 0, 'h']], [0, 2, 0, PB, [0, 's']], [1, 1, 0, PT], [0, 0, 1, PW], [1, 0, 1, PT], [0, 1, 1, PB, [0, 's']], [0, 0, 2, PT]];
+function pyramid(X, cx, cy, sz, lift = () => 0, line) {
+  const w = sz * 0.866, h = sz * 0.5, by = cy + sz * 0.5;   // 讓整座塔的視覺中心落在 (cx,cy)
+  PYR.map((c, i) => [c, i]).sort((p, q) => (p[0][0] + p[0][1] + p[0][2]) - (q[0][0] + q[0][1] + q[0][2])).forEach(([[a, b, c, cols, pats], i]) =>
+    pcube(X, cx + (a - b) * w, by + (a + b + 2) * h - (c + 1) * sz + h * 0 - lift(i, c), sz, cols, pats, line));
+}
+export { pyramid, pcube, PT, PB, PW };
+
 /* drawType：在 (cx,cy) 畫人格的動畫主角，R = 大小，t = 秒 */
 let FLAT = false;
 export function setFlat(v) { FLAT = !!v; }   // 手機圖鑑：不畫外圈光暈，跟官網一樣平面
@@ -65,12 +84,16 @@ export function drawType(X, type, t, cx, cy, R) {
     for (let k = 14; k >= 0; k--) { const tt = t - k * 0.04, a = tt * 2.1; const x = cx + Math.cos(a) * R * 0.78, y = cy + Math.sin(a * 1.3) * R * 0.45 - R * 0.1; glow(X, x, y, R * (0.12 - k * 0.006), OR, 0.7 * (1 - k / 15)); }
     const a = t * 2.1; const px = cx + Math.cos(a) * R * 0.78, py = cy + Math.sin(a * 1.3) * R * 0.45 - R * 0.1; glow(X, px, py, R * 0.32, OR, 0.6); glow(X, px, py, R * 0.08, '#FFFFFF', 1);
   } else if (type === 'tower') {
-    const sz = s * 0.55, w = sz * 0.866, h = sz * 0.5, base = cy + sz * 1.3 + bob;
-    // 中間一柱 4 顆（最上面橘色），左右各一柱 2 顆在前面
-    const pulse = (i) => 0.78 + 0.22 * Math.sin(t * 2.6 - i * 0.7);
-    for (let r = 0; r < 4; r++) cubeOf(X, cx, base - h - r * sz - h, sz, r === 3 ? OR : r % 2 ? CR : BL, pulse(r));
-    for (const sgn of [-1, 1]) for (let r = 0; r < 2; r++) cubeOf(X, cx + sgn * w, base - r * sz, sz, r ? CR : BL, pulse(r + 4));
-    glow(X, cx, base - h - 4 * sz - h, R * 0.35, OR, 0.5 + 0.3 * Math.sin(t * 3));
+    // 守護者：展覽主視覺的方塊金字塔，一層層呼吸；塔頂亮著，燈塔光束慢慢掃過
+    const sz = s * 0.62, top = cy - sz * 2 + bob;
+    const sw = Math.sin(t * 0.8), a0 = -Math.PI / 2 + sw * 0.9;
+    X.save(); X.globalCompositeOperation = 'lighter';
+    for (const [spread, al] of [[0.22, 0.16], [0.11, 0.22]]) { const g = X.createRadialGradient(cx, top, 0, cx, top, R * 1.5); g.addColorStop(0, rgba(OR, al)); g.addColorStop(1, rgba(OR, 0));
+      X.fillStyle = g; X.beginPath(); X.moveTo(cx, top); X.arc(cx, top, R * 1.5, a0 - spread, a0 + spread); X.closePath(); X.fill(); }
+    X.restore();
+    for (let k = 0; k < 3; k++) { const ph = (t * 0.45 + k / 3) % 1; X.strokeStyle = rgba(OR, 0.5 * (1 - ph)); X.lineWidth = Math.max(1, R * 0.008); X.beginPath(); X.ellipse(cx, cy + sz * 2.3, R * (0.25 + ph * 0.75), R * (0.25 + ph * 0.75) * 0.5, 0, 0, 7); X.stroke(); }
+    pyramid(X, cx, cy + bob, sz, (i, c) => (Math.max(0, Math.sin(t * 2.2 - c * 0.9)) ** 2) * sz * 0.12 * (c + 1));
+    glow(X, cx, top, R * 0.32, OR, 0.45 + 0.25 * Math.sin(t * 3)); glow(X, cx, top, R * 0.05, '#FFFFFF', 0.9);
   } else if (type === 'fire') {
     cubeOf(X, cx, cy + s * 0.55, s * 0.8, OR, 0.95);
     for (let b = 0; b < 3; b++) { const ph = ((t * 0.55 + b / 3) % 1), bx = cx + (rnd(b + Math.floor(t * 0.55 + b / 3)) - 0.5) * R * 0.9, by = cy - R * 0.45 + (rnd(b * 7 + Math.floor(t * 0.55 + b / 3)) - 0.5) * R * 0.4;
@@ -112,42 +135,54 @@ export function drawBg(X, W, H, t, col = OR) {
   for (let i = 0; i < n; i++) { const y = (((rnd(i) * H - t * (10 + rnd(i + 9) * 24)) % H) + H) % H, x = rnd(i + 50) * W + Math.sin(t * 0.4 + i) * 10; glow(X, x, y, 4 + rnd(i + 7) * 6, rnd(i + 2) < 0.6 ? '#FFAA3C' : '#8DB0E0', 0.2 + 0.12 * Math.sin(t * 1.3 + i)); }
 }
 
-/* ---------- 手機桌布 1080×2340 ---------- */
+/* ---------- 手機桌布 1080×2340：大家同一款展覽主視覺，下面一小條是自己的方塊 ---------- */
 export async function wallpaper(s, type) {
-  // 跟官網同一套：墨黑底、細格線、同心細環、錯位大字、等寬英文小標
   const W = 1080, H = 2340, c = document.createElement('canvas'); c.width = W; c.height = H; const X = c.getContext('2d');
   const F = '"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif', G = '"Space Grotesk",' + F, M = '"Space Mono",Consolas,monospace';
-  try { await Promise.all(['900 170px "Noto Sans TC"', '700 40px "Space Grotesk"', '400 28px "Space Mono"'].map((f) => document.fonts.load(f))); } catch (e) {}
+  try { await Promise.all(['900 170px "Noto Sans TC"', '700 40px "Space Grotesk"', '400 28px "Space Mono"', '700 28px "Space Mono"'].map((f) => document.fonts.load(f))); } catch (e) {}
   await document.fonts.ready;
-  const T = TYPES[type], n = count(s), N = TARGETS.length, all = n >= N, L = 90, pad2 = (v) => String(v).padStart(2, '0');
+  const T = TYPES[type], n = count(s), N = TARGETS.length, all = n >= N, pad2 = (v) => String(v).padStart(2, '0');
+  const ACC = all ? '#FFD27A' : OR, LINE = all ? 'rgba(255,210,122,.75)' : 'rgba(244,242,236,.55)', CX = W / 2, CY = 1180;
+  // 底：墨黑＋細格線＋中心藍光
   X.fillStyle = '#0b0c10'; X.fillRect(0, 0, W, H);
-  let g = X.createRadialGradient(W * 0.8, H * 0.12, 0, W * 0.8, H * 0.12, H * 0.7); g.addColorStop(0, '#1a1f2b'); g.addColorStop(1, 'rgba(11,12,16,0)'); X.fillStyle = g; X.fillRect(0, 0, W, H);
-  for (let y = 0; y < H * 0.62; y += 60) { X.fillStyle = `rgba(79,143,220,${0.08 * (1 - y / (H * 0.62))})`; X.fillRect(0, y, W, 2); }
-  for (let x = 0; x < W; x += 60) { g = X.createLinearGradient(0, 0, 0, H * 0.62); g.addColorStop(0, 'rgba(79,143,220,.08)'); g.addColorStop(1, 'rgba(79,143,220,0)'); X.fillStyle = g; X.fillRect(x, 0, 2, H * 0.62); }
-  X.lineWidth = 2; for (let k = 1; k < 40; k++) { X.strokeStyle = `rgba(244,242,236,${0.08 * (1 - k / 40)})`; X.beginPath(); X.arc(W * 0.86, H * 0.1, k * 26, 0, 7); X.stroke(); }
-  // 小標
-  X.textAlign = 'left'; X.font = `400 26px ${M}`; X.fillStyle = OR; X.fillText('LIGHT CUBE', L, 830); X.fillStyle = '#8c919c'; X.fillText(' / MY CUBE TYPE', L + X.measureText('LIGHT CUBE').width, 830);
-  X.textAlign = 'right'; X.fillStyle = '#4f8fdc'; X.fillText('NO.' + pad2(TYPE_ORDER.indexOf(type) + 1) + ' / 06', W - L, 830);
-  X.fillStyle = 'rgba(244,242,236,.9)'; X.fillRect(L, 860, W - 2 * L, 3);
-  // 人格圖
-  const was = FLAT; FLAT = true; drawType(X, type, 1.7, W / 2, 1180, 330); FLAT = was;
-  // 角色標籤＋大字
-  X.textAlign = 'left'; X.font = `900 40px ${F}`; const rw = X.measureText(T.role).width + 44;
-  X.fillStyle = BL; X.fillRect(L, 1480, rw, 62); X.fillStyle = '#F4F2EC'; X.fillText(T.role, L + 22, 1525);
-  X.font = `900 170px ${F}`; const ny = 1720;
-  X.fillStyle = BL; X.fillText(T.name, L + 7, ny + 5); X.fillStyle = OR; X.fillText(T.name, L - 8, ny - 5); X.fillStyle = '#F4F2EC'; X.fillText(T.name, L, ny);
-  X.font = `700 44px ${F}`; X.fillStyle = 'rgba(244,242,236,.88)'; X.fillText('「' + T.line + '」', L - 20, 1830);
-  // 收集格
-  X.fillStyle = 'rgba(244,242,236,.14)'; X.fillRect(L, 1920, W - 2 * L, 2);
-  const gw = (W - 2 * L - (N - 1) * 10) / N; TARGETS.forEach((tg, i) => { X.fillStyle = s.got[tg.id] ? (all ? '#FFD27A' : OR) : 'rgba(244,242,236,.12)'; X.fillRect(L + i * (gw + 10), 1965, gw, gw); });
-  X.font = `400 26px ${M}`; X.fillStyle = '#8c919c'; X.fillText('COLLECTED', L, 2070); X.textAlign = 'right'; X.font = `700 40px ${G}`; X.fillStyle = all ? '#FFD27A' : '#F4F2EC'; X.fillText(pad2(n) + ' / ' + pad2(N), W - L, 2074);
-  // 底部
-  X.fillStyle = 'rgba(244,242,236,.14)'; X.fillRect(L, 2130, W - 2 * L, 2);
-  X.textAlign = 'left'; X.font = `900 34px ${F}`; X.fillStyle = '#F4F2EC'; X.fillText('光影立方', L, 2195);
-  X.font = `400 22px ${M}`; X.fillStyle = '#8c919c'; X.fillText('2026.12.05 – 12.19', L, 2240);
-  X.textAlign = 'right'; X.font = `700 26px ${F}`; X.fillStyle = '#c9ccd3'; X.fillText('治平高中 · 跆拳道館', W - L, 2195);
-  X.font = `400 22px ${M}`; X.fillStyle = all ? '#FFD27A' : '#8c919c'; X.fillText(all ? 'COMPLETE · GOLD EDITION' : 'EVERY CUBE IS A PIXEL OF LIGHT.', W - L, 2240);
-  if (all) { X.strokeStyle = '#FFD27A'; X.lineWidth = 6; X.strokeRect(36, 36, W - 72, H - 72); }
+  let g = X.createRadialGradient(CX, CY, 0, CX, CY, 1100); g.addColorStop(0, 'rgba(38,96,164,.30)'); g.addColorStop(0.5, 'rgba(38,96,164,.08)'); g.addColorStop(1, 'rgba(11,12,16,0)'); X.fillStyle = g; X.fillRect(0, 0, W, H);
+  X.fillStyle = 'rgba(141,176,224,.06)'; for (let x = 60; x < W; x += 60) X.fillRect(x, 0, 1.5, H); for (let y = 60; y < H; y += 60) X.fillRect(0, y, W, 1.5);
+  // 同心細環（海報同款）
+  X.lineWidth = 1.6; for (let k = 1; k < 34; k++) { X.strokeStyle = `rgba(244,242,236,${0.11 * (1 - k / 34)})`; X.beginPath(); X.arc(CX, CY - 60, 70 + k * 24, 0, 7); X.stroke(); }
+  // 半色調網點（右上，X 展架同款）
+  for (let i = 0; i < 9; i++) for (let j = 0; j < 8; j++) { const r = 6.5 * (1 - (i + j) / 17); if (r < 1) continue; X.fillStyle = (i * 3 + j) % 7 === 2 ? OR : '#4f8fdc'; X.beginPath(); X.arc(W - 120 - i * 22, 250 + j * 22, r, 0, 7); X.fill(); }
+  // 塔頂光束＋光暈
+  const sz = 150, top = CY - sz * 2;
+  X.save(); X.globalCompositeOperation = 'lighter';
+  for (const [sp, al] of [[0.5, 0.10], [0.26, 0.16], [0.1, 0.22]]) { g = X.createRadialGradient(CX, top, 0, CX, top, 1300); g.addColorStop(0, rgba(OR, al)); g.addColorStop(1, rgba(OR, 0)); X.fillStyle = g; X.beginPath(); X.moveTo(CX, top); X.arc(CX, top, 1300, -Math.PI / 2 - sp, -Math.PI / 2 + sp); X.closePath(); X.fill(); }
+  X.restore();
+  // 地面等角格
+  X.save(); X.beginPath(); X.rect(60, CY + 60, W - 120, 560); X.clip(); const gw = sz * 0.866, gh = sz * 0.5, oy = CY + sz * 0.5, GP = (p, q) => [CX + (p - q) * gw, oy + (p + q) * gh];
+  for (let k = -3; k <= 6; k++) { X.strokeStyle = `rgba(79,143,220,${Math.max(0.05, 0.34 - Math.abs(k - 1.5) * 0.06)})`; X.lineWidth = 2;
+    X.beginPath(); X.moveTo(...GP(k, -3)); X.lineTo(...GP(k, 7)); X.stroke(); X.beginPath(); X.moveTo(...GP(-3, k)); X.lineTo(...GP(7, k)); X.stroke(); }
+  X.restore();
+  // 主角：金字塔（印刷品配色、墨線）＋飄散的小方塊
+  pyramid(X, CX, CY, sz);
+  glow(X, CX, top, 130, OR, 0.55); glow(X, CX, top, 22, '#FFFFFF', 0.95);
+  [[200, 640, 34, PB], [880, 860, 46, PT], [170, 1010, 26, PW], [930, 600, 22, PB], [150, 1310, 26, PB], [945, 1270, 32, PW]].forEach(([x, y, z, cols]) => pcube(X, x, y, z, cols));
+  // 框（X 展架同款：細線＋八個小方框）
+  X.strokeStyle = LINE; X.lineWidth = 2.4; X.strokeRect(48, 48, W - 96, H - 96);
+  for (const [a, b] of [[48, 48], [W / 2, 48], [W - 48, 48], [48, H / 2], [W - 48, H / 2], [48, H - 48], [W / 2, H - 48], [W - 48, H - 48]]) { X.fillStyle = '#0b0c10'; X.fillRect(a - 11, b - 11, 22, 22); X.strokeRect(a - 11, b - 11, 22, 22); }
+  // 上方小字（時鐘區留白）
+  X.font = `700 26px ${M}`; X.textAlign = 'left'; X.fillStyle = '#F4F2EC'; X.fillText('LIGHT CUBE', 96, 130); X.textAlign = 'right'; X.fillStyle = '#8c919c'; X.fillText('2026.12.05 — 12.19', W - 96, 130);
+  // 標題（錯位重印）
+  const ty = 1790; X.textAlign = 'center'; X.font = `900 168px ${F}`; const o = 7;
+  X.fillStyle = OR; X.fillText('光影立方', CX - o, ty - o); X.fillStyle = BL; X.fillText('光影立方', CX + o, ty + o); X.fillStyle = '#F4F2EC'; X.fillText('光影立方', CX, ty);
+  X.font = `700 26px ${M}`; X.fillStyle = ACC; const en = 'PROJECTION MAPPING EXHIBITION'; let wsum = 0; for (const ch of en) wsum += X.measureText(ch).width + 6; let ex = CX - wsum / 2; X.textAlign = 'left'; for (const ch of en) { X.fillText(ch, ex, ty + 70); ex += X.measureText(ch).width + 6; }
+  // 我的方塊條
+  const py = 1950; X.fillStyle = 'rgba(244,242,236,.18)'; X.fillRect(96, py, W - 192, 2);
+  X.font = `400 24px ${M}`; X.fillStyle = '#8c919c'; X.textAlign = 'left'; X.fillText('MY CUBE', 96, py + 56);
+  X.font = `900 50px ${F}`; X.fillStyle = T.color === CR ? '#F4F2EC' : T.color; X.fillText(T.name, 96, py + 122);
+  const nw = X.measureText(T.name).width; X.font = `700 28px ${F}`; X.fillStyle = '#8c919c'; X.fillText('・' + T.role, 96 + nw + 8, py + 120);
+  X.textAlign = 'right'; X.font = `400 24px ${M}`; X.fillStyle = '#8c919c'; X.fillText(all ? 'COMPLETE' : 'COLLECTED', W - 96, py + 56);
+  X.font = `700 54px ${G}`; X.fillStyle = ACC; X.fillText(pad2(n) + ' / ' + pad2(N), W - 96, py + 122);
+  const cw = (W - 192 - (N - 1) * 8) / N; TARGETS.forEach((tg, i) => { X.fillStyle = s.got[tg.id] ? ACC : 'rgba(244,242,236,.12)'; X.fillRect(96 + i * (cw + 8), py + 158, cw, 12); });
+  X.textAlign = 'center'; X.font = `400 22px ${M}`; X.fillStyle = '#6c717c'; X.fillText('治平高中 跆拳道館 ・ 多媒體技術科', CX, H - 92);
   return c.toDataURL('image/png');
 }
 

@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="zh-Hant"><head><meta charset="utf-8"><title>光影立方｜方塊人格大螢幕</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Space+Grotesk:wght@700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <style>
 html,body{margin:0;height:100%;background:#000;overflow:hidden;cursor:none}
 canvas{display:block}
@@ -9,13 +10,13 @@ canvas{display:block}
 <div id="fs">F 全螢幕</div>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <script type="module">
-import { TYPES, TYPE_ORDER, TARGETS } from './config.js?v=1204k';
-import { drawType, drawBg, waitForPhone, getStats } from './core.js?v=1204k';
+import { TYPES, TYPE_ORDER, TARGETS } from './config.js?v=1204l';
+import { drawType, drawBg, waitForPhone, getStats, pcube, PT, PB, PW } from './core.js?v=1204l';
 const cv = document.getElementById('c'), X = cv.getContext('2d'), W = 1080, H = 1920;
-const F = '"Microsoft JhengHei","Noto Sans TC",sans-serif', OR = '#FF9505', BL = '#2660A4', CR = '#F3F2ED';
+const Fm = '"Space Mono",Consolas,monospace', F = '"Microsoft JhengHei","Noto Sans TC",sans-serif', OR = '#FF9505', BL = '#2660A4', CR = '#F3F2ED';
 const Q = new URLSearchParams(location.search);
 const APP = Q.get('app') || new URL('./index.html', location.href).href;   // 手機端網址（QR 會指向這裡）
-const SHOW = 16;                                                            // 每位觀眾的結果畫面秒數
+const SHOW = 12, SHOW_BUSY = 8, QMAX = 4;   // 每位觀眾的結果畫面秒數（排隊時縮短）；最多排 4 位。大螢幕自己播完就回首頁，手機只能「送出一次揭曉」
 function fit() { const k = Math.min(innerWidth / W, innerHeight / H); cv.style.width = W * k + 'px'; cv.style.height = H * k + 'px'; cv.style.margin = `${(innerHeight - H * k) / 2}px auto 0`; }
 addEventListener('resize', fit); fit();
 addEventListener('keydown', (e) => { if (e.key === 'f' || e.key === 'F') document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); if (e.key === 't') got({ type: TYPE_ORDER[Math.floor(Math.random() * 6)], n: 6 + Math.floor(Math.random() * 9), total: TARGETS.length }); });
@@ -39,10 +40,10 @@ async function listen() {
     catch (e) { if (e.name === 'AbortError') return; await new Promise((r) => setTimeout(r, 2000)); }
   }
 }
-function got(r) { if (!TYPES[r.type]) return; queue.push(r); stats[r.type] = (stats[r.type] || 0) + 1; }
+function got(r) { if (!TYPES[r.type]) return; stats[r.type] = (stats[r.type] || 0) + 1; if (queue.length < QMAX) queue.push(r); }
 async function pullStats() { const s = await getStats(); if (s) stats = s; }
 pullStats(); setInterval(pullStats, 30000);
-newCode(); window.__code = () => code;
+newCode(); if (Q.has('debug')) window.__code = () => code;
 
 /* ---------- 畫面 ---------- */
 const P = []; function burst(x, y, n, cols) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, v = 4 + Math.random() * 16; P.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 6, l: 1, c: cols[i % cols.length], r: 4 + Math.random() * 8 }); } }
@@ -50,26 +51,58 @@ function shadowText(t, x, y, size, al = 'center') { X.font = `900 ${size}px ${F}
 function wrap(t, maxW) { const out = []; let l = ''; for (const ch of t) { if (X.measureText(l + ch).width > maxW && l) { if ('，。、；！？」'.includes(ch)) { l += ch; out.push(l); l = ''; continue; } out.push(l); l = ch; } else l += ch; } if (l) out.push(l); return out; }
 function wrapEven(t, w) { let L = wrap(t, w); for (let k = w; L.length > 1 && [...L[L.length - 1]].length < 6 && k > w * 0.7; k -= 20) L = wrap(t, k); return L; }
 const ease = (k) => 1 - Math.pow(1 - Math.min(1, Math.max(0, k)), 3);
-function idle(t) {
-  // 直立電視 1080×1920：上標題、中步驟、QR、下 6 種人格
-  X.textAlign = 'center'; X.font = `700 30px ${F}`; X.fillStyle = OR; X.fillText('PROJECTION MAPPING ｜ 光影立方', W / 2, 130);
-  shadowText('你是哪一種方塊？', W / 2, 290, 112);
-  const steps = [['1', '用手機掃描展場裡的方塊', '海報、展板、X 展架上都有'], ['2', '每收集一塊，回答一個問題', `收集 ${Math.min(6, TARGETS.length)} 塊就能解鎖`], ['3', '在手機按「連大螢幕」掃下面 QR', '你的方塊人格會出現在這裡']];
-  steps.forEach(([n, a, b], i) => { const y = 430 + i * 112; X.fillStyle = OR; X.beginPath(); X.arc(150, y - 14, 32, 0, 7); X.fill(); X.fillStyle = '#111'; X.font = `900 36px ${F}`; X.textAlign = 'center'; X.fillText(n, 150, y - 1);
-    X.textAlign = 'left'; X.fillStyle = CR; X.font = `700 42px ${F}`; X.fillText(a, 210, y); X.fillStyle = 'rgba(243,242,237,.55)'; X.font = `500 28px ${F}`; X.fillText(b, 210, y + 42); });
-  const qs = 520, qx = (W - qs) / 2, qy = 790; X.fillStyle = 'rgba(255,149,5,' + (0.25 + 0.15 * Math.sin(t * 2)) + ')'; X.fillRect(qx - 18, qy - 18, qs + 36, qs + 36);
-  if (qrImg) X.drawImage(qrImg, qx, qy, qs, qs);
-  X.textAlign = 'center'; X.fillStyle = CR; X.font = `700 36px ${F}`; X.fillText('還沒收集？先掃這裡開始', W / 2, qy + qs + 80);
-  X.fillStyle = 'rgba(243,242,237,.4)'; X.font = `500 24px Consolas,monospace`; X.fillText('CODE ' + code, W / 2, qy + qs + 122);
-  const tot = TYPE_ORDER.reduce((a, k) => a + (stats[k] || 0), 0);
-  X.font = `700 30px ${F}`; X.fillStyle = 'rgba(243,242,237,.65)'; X.fillText(tot ? `今天已經有 ${tot} 個方塊出現` : '今天的第一個方塊，會是你嗎？', W / 2, 1510);
-  TYPE_ORDER.forEach((k, i) => { const x = 180 + (i % 3) * 360, y = 1600 + Math.floor(i / 3) * 160, T = TYPES[k], hi = Math.floor(t / 2.5) % 6 === i;
-    drawType(X, k, t + i, x, y, hi ? 48 : 40);
-    X.textAlign = 'center'; X.font = `900 ${hi ? 32 : 28}px ${F}`; X.fillStyle = hi ? T.color : CR; X.fillText(T.name, x, y + 72);
-    X.font = `700 22px ${F}`; X.fillStyle = 'rgba(243,242,237,.5)'; X.fillText(`${T.role}・${stats[k] || 0} 人`, x, y + 102); });
+// 待機畫面（直立 1080×1920）：每一塊都在動
+const CYC = 4.2;   // 人格輪播秒數
+function glitchText(t, txt, x, y, size, seed) {
+  // 平常是錯位重印；每 3.4 秒會有一次橫向切片故障
+  const g = (t + seed) % 3.4 < 0.22;
+  if (!g) { shadowText(txt, x, y, size); return; }
+  const c = document.createElement('canvas'); c.width = W; c.height = size * 1.5; const cx = c.getContext('2d');
+  cx.font = `900 ${size}px ${F}`; cx.textAlign = 'center'; cx.fillStyle = BL; cx.fillText(txt, x + size * 0.05, size * 1.1 + size * 0.05); cx.fillStyle = OR; cx.fillText(txt, x - size * 0.03, size * 1.1 - size * 0.03); cx.fillStyle = CR; cx.fillText(txt, x, size * 1.1);
+  for (let k = 0; k < 7; k++) { const h = c.height / 7, dx = (Math.sin(t * 90 + k * 7) * 0.5) * size * 0.35; X.drawImage(c, 0, k * h, W, h, dx, y - size * 1.1 + k * h, W, h); }
 }
+function idle(t) {
+  X.textAlign = 'center'; X.font = `700 28px ${Fm}`; X.fillStyle = OR; spacedC('PROJECTION MAPPING ｜ LIGHT CUBE', W / 2, 120, 5);
+  glitchText(t, '你是哪一種方塊？', W / 2, 270, 112, 0);
+  // 三步驟：輪流亮起
+  const act = Math.floor(Math.max(0, t) / 2.2) % 3, steps = [['1', '掃描展場裡的方塊', '海報、展板、X 展架都有'], ['2', '每收集一塊，回答一題', `收集 ${Math.min(6, TARGETS.length)} 塊就能解鎖`], ['3', '用 AR 相機對準下面的 QR', '你的方塊人格會在這裡揭曉']];
+  steps.forEach(([n, a, b], i) => { const y = 400 + i * 108, on = i === act, k = on ? ease(((t % 2.2)) / 0.4) : 0;
+    X.fillStyle = on ? `rgba(255,149,5,${0.12 * k})` : 'rgba(0,0,0,0)'; X.fillRect(96, y - 58, 888 * (on ? k : 0), 96);
+    X.fillStyle = on ? OR : 'rgba(243,242,237,.18)'; X.fillRect(96, y - 58, 6, 96);
+    X.fillStyle = on ? OR : 'rgba(243,242,237,.5)'; X.font = `700 54px "Space Grotesk",${F}`; X.textAlign = 'left'; X.fillText('0' + n, 130, y + 8);
+    X.fillStyle = on ? CR : 'rgba(243,242,237,.7)'; X.font = `900 40px ${F}`; X.fillText(a, 240, y - 6); X.fillStyle = 'rgba(243,242,237,.5)'; X.font = `500 26px ${F}`; X.fillText(b, 240, y + 30); });
+  // QR：呼吸的角框＋掃描線＋繞著轉的小方塊
+  const qs = 500, qx = (W - qs) / 2, qy = 760, br = 1 + 0.025 * Math.sin(t * 3);
+  X.save(); X.translate(W / 2, qy + qs / 2); X.scale(br, br);
+  X.fillStyle = `rgba(255,149,5,${0.16 + 0.1 * Math.sin(t * 2)})`; X.fillRect(-qs / 2 - 30, -qs / 2 - 30, qs + 60, qs + 60);
+  if (qrImg) X.drawImage(qrImg, -qs / 2, -qs / 2, qs, qs);
+  X.strokeStyle = OR; X.lineWidth = 8; const L = 70, o = qs / 2 + 30;
+  for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { X.beginPath(); X.moveTo(sx * o, sy * (o - L)); X.lineTo(sx * o, sy * o); X.lineTo(sx * (o - L), sy * o); X.stroke(); }
+  const sl = ((t * 0.5) % 1) * qs - qs / 2; const gl = X.createLinearGradient(0, sl - 40, 0, sl); gl.addColorStop(0, 'rgba(255,149,5,0)'); gl.addColorStop(1, 'rgba(255,149,5,.35)'); X.fillStyle = gl; X.fillRect(-qs / 2, sl - 40, qs, 40); X.fillStyle = OR; X.fillRect(-qs / 2, sl, qs, 3);
+  X.restore();
+  for (let i = 0; i < 6; i++) { const a = t * 0.5 + i * Math.PI / 3, rx = 370, ry = 330, x = W / 2 + Math.cos(a) * rx, y = qy + qs / 2 + Math.sin(a) * ry, z = 16 + (Math.sin(a) + 1) * 9;
+    if ((Math.abs(x - W / 2) < qs / 2 + 50 && Math.abs(y - qy - qs / 2) < qs / 2 + 50) || (y > qy + qs + 30 && Math.abs(x - W / 2) < 440)) continue; pcube(X, x, y + Math.sin(t * 2 + i) * 8, z, [PT, PB, PW][i % 3]); }
+  X.textAlign = 'center'; X.fillStyle = CR; X.font = `900 38px ${F}`; X.fillText('收集滿了？用 AR 相機對準 QR', W / 2, qy + qs + 100);
+  X.fillStyle = 'rgba(243,242,237,.4)'; X.font = `500 22px ${Fm}`; X.fillText('還沒開始？用手機相機掃也可以開始 ・ CODE ' + code, W / 2, qy + qs + 140);
+  // 今日人數
+  const tot = TYPE_ORDER.reduce((a, k) => a + (stats[k] || 0), 0);
+  X.font = `700 30px ${F}`; X.fillStyle = 'rgba(243,242,237,.7)'; X.fillText(tot ? `今天已經有 ${tot} 個方塊出現` : '今天的第一個方塊，會是你嗎？', W / 2, 1490);
+  // 人格輪播
+  const tp = Math.max(0, t), ci = Math.floor(tp / CYC) % 6, ct = tp % CYC, k = TYPE_ORDER[ci], T = TYPES[k], inK = ease(ct / 0.6), outK = ease((CYC - ct) / 0.5), al = Math.min(inK, outK), dx = (1 - inK) * 80 - (1 - outK) * 80;
+  X.save(); X.globalAlpha = al; drawType(X, k, t, 300 + dx, 1670, 120);
+  X.textAlign = 'left'; X.font = `700 24px ${Fm}`; X.fillStyle = T.color === CR ? '#8DB0E0' : T.color; X.fillText(`TYPE 0${ci + 1} / 06 ・ ${T.role}`, 470 + dx, 1600);
+  X.font = `900 76px ${F}`; X.fillStyle = CR; X.fillText(T.name, 470 + dx, 1685);
+  X.font = `500 26px ${F}`; X.fillStyle = 'rgba(243,242,237,.7)'; wrap('「' + T.line + '」', 520).slice(0, 2).forEach((l, i) => X.fillText(l, 470 + dx, 1735 + i * 36));
+  X.restore();
+  TYPE_ORDER.forEach((_, i) => { X.fillStyle = i === ci ? OR : 'rgba(243,242,237,.2)'; X.fillRect(470 + i * 34, 1800, i === ci ? 26 : 18, 6); });
+  // 底部跑馬燈
+  X.fillStyle = OR; X.fillRect(0, 1846, W, 50); X.fillStyle = '#111'; X.font = `700 24px ${Fm}`; X.textAlign = 'left';
+  const tk = 'LIGHT CUBE  /  PROJECTION MAPPING  /  2026.12.05 - 12.19  /  治平高中 跆拳道館  /  ', tw = X.measureText(tk).width, off = -((t * 90) % tw);
+  for (let x = off; x < W; x += tw) X.fillText(tk, x, 1880);
+}
+function spacedC(s, x, y, sp) { let w = 0; for (const ch of s) w += X.measureText(ch).width + sp; let cx = x - w / 2; X.textAlign = 'left'; for (const ch of s) { X.fillText(ch, cx, y); cx += X.measureText(ch).width + sp; } X.textAlign = 'center'; }
 function reveal(t, r) {
-  const T = TYPES[r.type], k1 = ease(t / 1.2), out = ease((SHOW - t) / 0.8), cx = W / 2;
+  const T = TYPES[r.type], LEN = r.len || SHOW, k1 = ease(t / 1.2), out = ease((LEN - t) / 0.8), cx = W / 2;
   X.save(); X.globalAlpha = out;
   X.fillStyle = `rgba(8,9,12,${0.95 * k1})`; X.fillRect(0, 0, W, H);
   const R = 290 * (0.6 + 0.4 * k1); drawType(X, r.type, t, cx, 540, R);
@@ -81,15 +114,17 @@ function reveal(t, r) {
   X.globalAlpha = out * ease((t - 3.6) / 0.8); const all = r.n >= (r.total || TARGETS.length);
   X.font = `700 38px ${F}`; X.fillStyle = all ? '#FFD27A' : OR; X.fillText(all ? `★ 全部 ${r.n} 塊收集完成！` : `收集了 ${r.n} / ${r.total || TARGETS.length} 塊`, cx, 1720);
   X.fillStyle = 'rgba(243,242,237,.55)'; X.font = `500 30px ${F}`; X.fillText(`最合拍的夥伴：${TYPES[T.buddy].name}`, cx, 1775);
+  X.globalAlpha = out * 0.9; X.fillStyle = 'rgba(243,242,237,.12)'; X.fillRect(140, 1850, W - 280, 6); X.fillStyle = OR; X.fillRect(140, 1850, (W - 280) * Math.max(0, 1 - t / LEN), 6);
+  X.font = `500 22px ${Fm}`; X.fillStyle = 'rgba(243,242,237,.45)'; X.fillText(`${Math.max(0, Math.ceil(LEN - t))} 秒後自動回到首頁`, cx, 1830);
   X.restore();
   if (t < 0.05) { burst(cx, 520, 260, [T.color, T.color2, '#FFFFFF', OR]); flash = 1; }
 }
-let last = performance.now(), T0 = last;
+let last = performance.now(), T0 = last - 1;
 function frame(now) {
   const t = (now - T0) / 1000, dt = (now - last) / 1000; last = now;
   drawBg(X, W, H, t);
-  if (!cur && queue.length) { cur = queue.shift(); curT = 0; }
-  if (cur) { curT += dt; X.globalAlpha = Math.max(0.15, 1 - ease(curT / 0.8)); idle(t); X.globalAlpha = 1; reveal(curT, cur); if (curT > SHOW) cur = null; }
+  if (!cur && queue.length) { cur = queue.shift(); cur.len = queue.length ? SHOW_BUSY : SHOW; curT = 0; }
+  if (cur) { curT += dt; X.globalAlpha = Math.max(0.15, 1 - ease(curT / 0.8)); idle(t); X.globalAlpha = 1; reveal(curT, cur); if (curT > cur.len) cur = null; }
   else idle(t);
   for (let i = P.length - 1; i >= 0; i--) { const p = P[i]; p.x += p.vx; p.y += p.vy; p.vy += 0.35; p.vx *= 0.985; p.l -= 0.008; if (p.l <= 0) { P.splice(i, 1); continue; } X.globalAlpha = p.l; X.fillStyle = p.c; X.fillRect(p.x, p.y, p.r, p.r); }
   X.globalAlpha = 1; if (flash > 0) { X.fillStyle = `rgba(255,255,255,${flash * 0.6})`; X.fillRect(0, 0, W, H); flash -= 0.05; }
