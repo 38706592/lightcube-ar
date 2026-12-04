@@ -165,7 +165,7 @@ h1{font-size:58px}
 
 <!-- 圖鑑 -->
 <section class="view" id="home">
-  <div class="top"><a class="logo"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3 36 12 20 21 4 12Z" fill="#FF9505"/><path d="M4 12 20 21V38L4 29Z" fill="#2660A4"/><path d="M20 21 36 12V29L20 38Z" fill="#F4F2EC"/><path d="M20 3 36 12V29L20 38 4 29V12ZM4 12 20 21 36 12M20 21V38" fill="none" stroke="#0b0c10" stroke-width="1.4"/></svg><span>光影立方<small>治平高中 · 商管群</small></span></a><span class="mono">CUBE INDEX · 1204d</span></div>
+  <div class="top"><a class="logo"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3 36 12 20 21 4 12Z" fill="#FF9505"/><path d="M4 12 20 21V38L4 29Z" fill="#2660A4"/><path d="M20 21 36 12V29L20 38Z" fill="#F4F2EC"/><path d="M20 3 36 12V29L20 38 4 29V12ZM4 12 20 21 36 12M20 21V38" fill="none" stroke="#0b0c10" stroke-width="1.4"/></svg><span>光影立方<small>治平高中 · 商管群</small></span></a><span class="mono">CUBE INDEX · 1204e</span></div>
   <div class="crumb"><b>AR</b> / COLLECTION</div>
   <h1><span class="gt" data-t="方塊圖鑑">方塊圖鑑</span></h1>
   <p class="lead">展場裡藏著 <b id="nT">14</b> 塊方塊。用手機掃描海報和展板上的方塊，把它們收集起來，就能知道<b class="o" style="color:var(--or)">你是哪一種方塊</b>。</p>
@@ -199,8 +199,8 @@ h1{font-size:58px}
 <canvas id="fx"></canvas>
 
 <script type="module">
-import { TARGETS, TYPES, TYPE_ORDER, QUESTIONS, CHEER, MIND_IMAGES } from './config.js?v=1204d';
-import { load, save, count, need, scores, resultType, drawType, setFlat, wallpaper, sendToScreen } from './core.js?v=1204d';
+import { TARGETS, TYPES, TYPE_ORDER, QUESTIONS, CHEER, MIND_IMAGES } from './config.js?v=1204e';
+import { load, save, count, need, scores, resultType, drawType, setFlat, wallpaper, sendToScreen } from './core.js?v=1204e';
 setFlat(true);
 const $ = (s) => document.querySelector(s), Q = new URLSearchParams(location.search);
 let S = load();
@@ -295,7 +295,7 @@ async function startAR() {
   try {
     const THREE = await import('three'); const { MindARThree } = await import('mindar-image-three');
     $('#ar').classList.add('on'); $('#ar').innerHTML = '';
-    mindar = new MindARThree({ container: $('#ar'), imageTargetSrc: Q.get('mind') || './targets.mind?v=1204d', uiLoading: 'no', uiScanning: 'no', uiError: 'no', filterMinCF: 0.001, filterBeta: 50, warmupTolerance: 3, missTolerance: 8 });
+    mindar = new MindARThree({ container: $('#ar'), imageTargetSrc: Q.get('mind') || './targets.mind?v=1204e', uiLoading: 'no', uiScanning: 'no', uiError: 'no', filterMinCF: 0.001, filterBeta: 50, warmupTolerance: 3, missTolerance: 8 });
     const { renderer, scene, camera } = mindar; renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
     const ix = (t) => [].concat(t.mind); const maxIdx = Math.max(...mt.flatMap(ix)); const anchors = [];
     for (let k = 0; k <= maxIdx; k++) {
@@ -321,8 +321,8 @@ function popFX(THREE, root, name, tg) {
   let asked = false;
   G.userData.tick = (t) => { if (!asked) { asked = true; load(); } if (!st.ready) return; if (st.t0 == null || t < st.last) st.t0 = st.t0 == null ? t : 0; st.last = t; tickFX(st, t - st.t0); };   // 第一次掃到才載入圖層
   const tl = new THREE.TextureLoader(), base = './fx/' + name + '/';
-  const tex = (f) => new Promise((ok) => tl.load(base + f + '?v=1204d', (x) => { x.colorSpace = THREE.SRGBColorSpace; x.anisotropy = 4; ok(x); }, undefined, () => ok(null)));
-  const load = () => fetch(base + 'fx.json?v=1204d', { cache: 'no-store' }).then((r) => r.json()).then(async (J) => {
+  const tex = (f) => new Promise((ok) => tl.load(base + f + '?v=1204e', (x) => { x.colorSpace = THREE.SRGBColorSpace; x.anisotropy = 4; ok(x); }, undefined, () => ok(null)));
+  const load = () => fetch(base + 'fx.json?v=1204e', { cache: 'no-store' }).then((r) => r.json()).then(async (J) => {
     const asp = J.H / J.W; st.asp = asp;
     const cov = null;   // 不放白色底板，只讓圖層浮起來
     if (cov) { st.cover = new THREE.Mesh(new THREE.PlaneGeometry(1, asp), new THREE.MeshBasicMaterial({ map: cov, transparent: true, opacity: 0, depthWrite: false })); st.cover.position.z = 0.002; st.cover.renderOrder = 1; G.add(st.cover); }
@@ -336,6 +336,7 @@ function popFX(THREE, root, name, tg) {
       st.L.push({ m, sh, cx, cy, zt, d: 0.1 + 0.09 * j, ph: j * 1.7 });
       if (l.r === 1) { st.top = st.L[st.L.length - 1];
         for (const c of [0xFF9505, 0x2660A4]) { const g = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: x, color: c, transparent: true, opacity: 0, depthWrite: false })); g.renderOrder = 9; G.add(g); st.ghosts.push(g); } } });
+    if (J.cubes && J.cubes.length) build3D(THREE, G, J, st);   // 原檔裡的方塊 → 真的 3D 方塊
     // 3D 小方塊
     const cols = [0xFF9505, 0x2660A4, 0xF4F2EC, 0x14161c];
     for (let i = 0; i < 9; i++) { const s = 0.035 + (i % 3) * 0.018; const b = new THREE.Mesh(new THREE.BoxGeometry(s, s, s), new THREE.MeshBasicMaterial({ color: cols[i % 4] }));
@@ -355,7 +356,57 @@ function popFX(THREE, root, name, tg) {
   }).catch((e) => console.warn('fx', name, e));
   return G;
 }
+/* 原檔的等角方塊 → 真的立體方塊：位置、大小、顏色、斜線都照原檔，正面看剛好疊在印刷上 */
+const MAT3 = new Map(); let BOX1 = null, EDG1 = null, THREE_V = null;
+function faceMat(THREE, col, pat, a) {
+  const key = col + '|' + (pat || '') + '|' + a; if (MAT3.has(key)) return MAT3.get(key);
+  const o = { color: 0xffffff, transparent: a < 1, opacity: a };
+  if (pat) { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'); x.fillStyle = col; x.fillRect(0, 0, 128, 128); x.strokeStyle = '#16171B';
+    if (pat === 'g') { x.lineWidth = 3.2; for (let k = 1; k < 5; k++) { const v = k * 128 / 5; x.beginPath(); x.moveTo(v, 0); x.lineTo(v, 128); x.moveTo(0, v); x.lineTo(128, v); x.stroke(); } }
+    else { x.lineWidth = 5.8; for (let v = -128; v < 256; v += 16.6) { x.beginPath(); if (pat === 's') { x.moveTo(0, v); x.lineTo(128, v); } else { x.moveTo(v, 0); x.lineTo(v + 128, 128); } x.stroke(); } }
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; o.map = t; }
+  else o.color = new THREE.Color(col);
+  const m = new THREE.MeshBasicMaterial(o); MAT3.set(key, m); return m;
+}
+function build3D(THREE, G, J, st) {
+  THREE_V = THREE; if (!BOX1) { BOX1 = new THREE.BoxGeometry(1, 1, 1); EDG1 = new THREE.EdgesGeometry(BOX1); }
+  const ISO = 0.8660254, R2 = Math.SQRT1_2, asp = J.H / J.W, ink = faceMat(THREE, '#16171B', null, 1), lineM = new THREE.LineBasicMaterial({ color: 0x16171b });
+  const groups = new Map(); for (const q of J.cubes) { const k = q.o.join(',') + '|' + q.s; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(q); }
+  st.stacks = []; let si = 0;
+  for (const list of groups.values()) {
+    const q0 = list[0], sp = q0.s / J.W, L = sp * Math.sqrt(1.5);
+    const A = new THREE.Vector3(ISO, -0.5, R2).multiplyScalar(sp), B = new THREE.Vector3(-ISO, -0.5, R2).multiplyScalar(sp), C = new THREE.Vector3(0, 1, R2).multiplyScalar(sp);
+    const O = new THREE.Vector3(q0.o[0] / J.W - 0.5, -(q0.o[1] / J.W - asp / 2), 0);
+    const rot = new THREE.Matrix4().makeBasis(A.clone().divideScalar(L), C.clone().divideScalar(L), B.clone().divideScalar(L)), q = new THREE.Quaternion().setFromRotationMatrix(rot);
+    // 本地座標：x = 原檔 gx、y = gz（往上）、z = gy
+    let cx = 0, cy = 0, cz = 0, mx = 0; list.forEach((c) => { cx += c.g[0] + c.n / 2; cy += c.g[2] + c.n / 2; cz += c.g[1] + c.n / 2; mx = Math.max(mx, c.g[0] + c.n, c.g[1] + c.n, c.g[2] + c.n); });
+    cx /= list.length; cy /= list.length; cz /= list.length;
+    const P = new THREE.Group(); P.position.copy(O).addScaledVector(A, cx).addScaledVector(C, cy).addScaledVector(B, cz); P.position.z = 0.25 * L; P.quaternion.copy(q); G.add(P);   // 沿板面法線推回板面：正面投影不變，透視不會放太大
+    const cubes = list.map((c) => { const [top, left, right] = c.c, pt = c.p || [], a = c.a == null ? 1 : c.a;
+      const mats = [faceMat(THREE, right, pt[2], a), ink, faceMat(THREE, top, pt[0], a), ink, faceMat(THREE, left, pt[1], a), ink];
+      const m = new THREE.Mesh(BOX1, mats); const home = new THREE.Vector3(c.g[0] + c.n / 2 - cx, c.g[2] + c.n / 2 - cy, c.g[1] + c.n / 2 - cz).multiplyScalar(L);
+      if (c.s * c.n > 14) m.add(new THREE.LineSegments(EDG1, lineM)); m.position.copy(home); m.scale.setScalar(0.001); P.add(m);
+      return { m, home, size: c.n * L, d: (c.g[0] + c.g[1] + c.g[2]) / Math.max(1, mx) }; });
+    st.stacks.push({ P, base: P.position.clone(), q, cubes, one: list.length === 1, i: si++, ext: mx * L, alpha: q0.a == null ? 1 : q0.a });
+  }
+}
+function tick3D(st, t) {
+  if (!st.stacks) return; const back = (k) => { k = Math.min(1, Math.max(0, k)); const c = 1.70158; return 1 + (c + 1) * Math.pow(k - 1, 3) + c * Math.pow(k - 1, 2); };
+  const many = st.stacks.length > 8, Y = new THREE_V.Vector3(0, 1, 0), X3 = new THREE_V.Vector3(1, 0, 0), qa = new THREE_V.Quaternion(), qb = new THREE_V.Quaternion();
+  for (const S of st.stacks) {
+    const d0 = many ? 0.3 + (S.i % 20) * 0.03 : 0.3, k = back((t - d0) / 0.9), ph = S.i * 1.3;
+    // 浮起來、左右慢慢轉，讓人看得出是立體的
+    const lift = (S.one ? 0.03 + 0.03 * Math.sin(t * 1.3 + ph) : Math.min(0.09, 0.25 * S.ext + 0.02)) * Math.max(0, k);
+    S.P.position.set(S.base.x + (S.one ? 0.012 * Math.sin(t * 0.9 + ph) : 0), S.base.y + (S.one ? 0.012 * Math.cos(t * 0.8 + ph) : 0), S.base.z + lift);
+    qa.setFromAxisAngle(Y, Math.sin(t * 0.7 + ph) * (S.one ? 0.8 : 0.38) * Math.min(1, Math.max(0, (t - 1) / 1.2))); qb.setFromAxisAngle(X3, Math.sin(t * 0.53 + ph) * 0.12 * Math.min(1, Math.max(0, (t - 1) / 1.2)));
+    S.P.quaternion.copy(qa).multiply(qb).multiply(S.q);
+    const ex = Math.pow(Math.max(0, Math.sin(((t - 2.4) / 5) * Math.PI * 2)), 6) * (t > 2.4 ? 1 : 0);   // 每 5 秒散開一下再合起來
+    for (const c of S.cubes) { const kk = back((t - d0 - c.d * 0.6) / 0.6); c.m.scale.setScalar(Math.max(0.001, kk) * c.size);
+      c.m.position.copy(c.home).multiplyScalar(1 + ex * 0.45); }
+  }
+}
 function tickFX(st, t) {
+  tick3D(st, t);
   const E = (k) => { k = Math.min(1, Math.max(0, k)); return 1 + 2.2 * Math.pow(k - 1, 3) + 1.2 * Math.pow(k - 1, 2); };   // 微微回彈
   if (st.cover) st.cover.material.opacity = Math.min(1, t / 0.35);
   for (const L of st.L) { const k = E((t - L.d) / 0.7), z = L.zt * k + Math.sin(t * 1.6 + L.ph) * 0.006 * k;
