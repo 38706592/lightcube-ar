@@ -162,6 +162,22 @@ body.over #ar,body.over #scanUI,body.over #hud{visibility:hidden}
 #toReveal.qr{animation:qp 1.6s infinite}@keyframes qp{50%{box-shadow:inset 0 0 0 2px var(--or),0 0 22px rgba(255,149,5,.55)}}
 #startErr{position:fixed;inset:0;z-index:7;display:none;flex-direction:column;justify-content:center;gap:18px;padding:32px;background:rgba(11,12,16,.96);text-align:center;font-weight:700;line-height:1.7}
 #startErr.on{display:flex}#startErr small{display:block;color:var(--mute);font-weight:400;font-size:13px}
+/* 開頭畫面：跟原本 AR 一樣 */
+#start{position:fixed;inset:0;z-index:20;background:#F6F4EF;color:#000;display:flex;flex-direction:column;justify-content:space-between;padding:calc(env(safe-area-inset-top) + 28px) 22px calc(env(safe-area-inset-bottom) + 28px);box-sizing:border-box;transition:opacity .45s var(--ease),transform .45s var(--ease)}
+#start.off{opacity:0;transform:scale(1.04);pointer-events:none}
+#start .frame{position:absolute;inset:14px;border:1.5px solid #000;pointer-events:none}
+#start .stop{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12px;letter-spacing:2px;position:relative}
+#start h1{position:relative;margin:0;font-family:var(--gro);font-weight:700;font-size:clamp(64px,22vw,120px);line-height:.9;letter-spacing:-3px;text-shadow:-6px 0 0 #FF9505,6px 0 0 #2660A4}
+#start h2{position:relative;margin:14px 0 0;font-size:28px;font-weight:900;letter-spacing:2px}
+#start p{position:relative;margin:10px 0 0;font-size:15px;line-height:1.7;font-weight:700}
+#start .hl{background:#000;color:#F6F4EF;padding:0 5px}
+#go{position:relative;appearance:none;border:0;background:#000;color:#F6F4EF;font-weight:900;font-size:20px;letter-spacing:2px;min-height:60px;width:100%;box-shadow:6px 6px 0 #FF9505}
+#go:active{transform:translate(3px,3px);box-shadow:3px 3px 0 #FF9505}
+#start .sbars{position:relative;height:6px;background:#FF9505;margin:18px 0}
+#start .lnk{position:relative;display:flex;justify-content:space-between;align-items:center;margin-top:14px;min-height:50px;padding:0 16px;border:2px solid #000;color:#000;background:none;width:100%;text-decoration:none;font-weight:900;font-size:16px;letter-spacing:1px;box-sizing:border-box}
+#start .lnk span{font-family:var(--mono);font-size:11px;letter-spacing:1px;font-weight:700}
+#start .lnk:active{background:#000;color:#F6F4EF}
+#start .small{position:relative;font-family:var(--mono);font-size:11px;margin-top:12px;text-align:center}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 <script type="importmap">
@@ -172,12 +188,28 @@ body.over #ar,body.over #scanUI,body.over #hud{visibility:hidden}
 <div id="ar"></div>
 <div id="scanUI"><div class="box"><i></i><i></i><i></i><i></i><div class="line"></div></div><div class="hint">把鏡頭對準展板上的方塊<small>SCANNING · CUBE TARGET</small></div></div>
 <button id="close" aria-label="關閉">×</button>
+<section id="start">
+  <div class="frame"></div>
+  <div class="stop"><span>115 學年度</span><span>2026.12.05—12.19</span></div>
+  <div>
+    <h1>LIGHT<br>CUBE</h1>
+    <h2>光影立方・AR</h2>
+    <p>開啟相機，把鏡頭對準展場裡 <span class="hl">酷卡</span> <span class="hl">海報</span> <span class="hl">展板</span> <span class="hl" style="white-space:nowrap">X 展架</span> 上的方塊，<br>方塊會從畫面裡浮出來。收集 <b id="sNeed">6</b> 塊，到大螢幕揭曉你是哪一種方塊。</p>
+  </div>
+  <div>
+    <div class="sbars"></div>
+    <button id="go" type="button">開啟相機 START AR</button>
+    <button class="lnk" id="goBook" type="button">方塊圖鑑<span id="sGot">已收集 0 / 14 →</span></button>
+    <a class="lnk" href="https://lightcube-cpshs.pages.dev/" target="_blank" rel="noopener">光影立方 官網<span>展覽資訊・3D 展場 →</span></a>
+    <div class="small">需允許相機權限｜治平高中 商業與管理群 多媒體技術科</div>
+  </div>
+</section>
 <div id="hud"><b id="hN">00</b><span>/ <span id="hAll">14</span></span><i><u id="hBar" style="width:0"></u></i></div>
 <div id="startErr"><div id="startMsg">要用相機掃描展場裡的方塊</div><button class="btn pri" id="startGo" style="flex:none">開啟相機 <span class="ar">→</span></button><button class="btn sec" id="startBook" style="flex:none">先看圖鑑</button></div>
 
 <!-- 圖鑑 -->
 <section class="view" id="home">
-  <div class="top"><a class="logo"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3 36 12 20 21 4 12Z" fill="#FF9505"/><path d="M4 12 20 21V38L4 29Z" fill="#2660A4"/><path d="M20 21 36 12V29L20 38Z" fill="#F4F2EC"/><path d="M20 3 36 12V29L20 38 4 29V12ZM4 12 20 21 36 12M20 21V38" fill="none" stroke="#0b0c10" stroke-width="1.4"/></svg><span>光影立方<small>治平高中 · 商管群</small></span></a><span class="mono">CUBE INDEX · 1204i</span></div>
+  <div class="top"><a class="logo"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3 36 12 20 21 4 12Z" fill="#FF9505"/><path d="M4 12 20 21V38L4 29Z" fill="#2660A4"/><path d="M20 21 36 12V29L20 38Z" fill="#F4F2EC"/><path d="M20 3 36 12V29L20 38 4 29V12ZM4 12 20 21 36 12M20 21V38" fill="none" stroke="#0b0c10" stroke-width="1.4"/></svg><span>光影立方<small>治平高中 · 商管群</small></span></a><span class="mono">CUBE INDEX · 1204j</span></div>
   <div class="crumb"><b>AR</b> / COLLECTION</div>
   <h1><span class="gt" data-t="方塊圖鑑">方塊圖鑑</span></h1>
   <p class="lead">展場裡藏著 <b id="nT">14</b> 塊方塊。用手機掃描海報和展板上的方塊，把它們收集起來，就能知道<b class="o" style="color:var(--or)">你是哪一種方塊</b>。</p>
@@ -212,8 +244,8 @@ body.over #ar,body.over #scanUI,body.over #hud{visibility:hidden}
 <canvas id="fx"></canvas>
 
 <script type="module">
-import { TARGETS, TYPES, TYPE_ORDER, QUESTIONS, CHEER, MIND_IMAGES } from './config.js?v=1204i';
-import { load, save, count, need, scores, resultType, drawType, setFlat, wallpaper, sendToScreen } from './core.js?v=1204i';
+import { TARGETS, TYPES, TYPE_ORDER, QUESTIONS, CHEER, MIND_IMAGES } from './config.js?v=1204j';
+import { load, save, count, need, scores, resultType, drawType, setFlat, wallpaper, sendToScreen } from './core.js?v=1204j';
 setFlat(true);
 const $ = (s) => document.querySelector(s), Q = new URLSearchParams(location.search);
 let S = load();
@@ -263,6 +295,7 @@ function refresh(newId) {
   else if (n < nd) ch.innerHTML = (n === 1 ? CHEER.first : CHEER.near(nd - n)) + `<small>${nd - n} MORE TO UNLOCK</small>`;
   else if (n < N) ch.innerHTML = CHEER.more(N - n) + `<small>CUBE TYPE UNLOCKED</small>`;
   else ch.innerHTML = CHEER.all + `<small>COMPLETE · GOLD WALLPAPER</small>`;
+  $('#sNeed').textContent = nd; $('#sGot').textContent = `已收集 ${n} / ${N} →`;
   $('#hN').textContent = String(n).padStart(2, '0'); $('#hAll').textContent = N; $('#hBar').style.width = (100 * n / N) + '%';
   if (newId) { const h = $('#hud'); h.classList.remove('bump'); void h.offsetWidth; h.classList.add('bump'); }
   const rv = $('#toReveal'); rv.classList.toggle('qr', n >= nd && !S.shown); rv.classList.toggle('ready', n >= nd);
@@ -310,11 +343,11 @@ async function startAR() {
   if (mindar) { show(null); return; }
   if (!window.isSecureContext || !navigator.mediaDevices) { startFail('這個網址不能開相機（要 https 開頭的網址）'); return; }
   if (/Line\/|FBAN|FBAV|Instagram/i.test(navigator.userAgent)) { startFail('你在 LINE／IG／FB 裡面開的，這裡通常不能開相機。<small>請按右上角「⋯」→「用預設瀏覽器開啟」，改用 Safari 或 Chrome。</small>'); return; }
-  $('#startErr').classList.remove('on'); $('#toScan').disabled = true; $('#toScan').textContent = '開啟相機中…';
+  $('#startErr').classList.remove('on'); $('#go').disabled = true; $('#go').textContent = '啟動中…'; $('#toScan').disabled = true; $('#toScan').textContent = '開啟相機中…';
   try {
     const THREE = await import('three'); const { MindARThree } = await import('mindar-image-three');
     $('#ar').classList.add('on'); $('#ar').innerHTML = '';
-    mindar = new MindARThree({ container: $('#ar'), imageTargetSrc: Q.get('mind') || './targets.mind?v=1204i', uiLoading: 'no', uiScanning: 'no', uiError: 'no', filterMinCF: 0.001, filterBeta: 50, warmupTolerance: 3, missTolerance: 8 });
+    mindar = new MindARThree({ container: $('#ar'), imageTargetSrc: Q.get('mind') || './targets.mind?v=1204j', uiLoading: 'no', uiScanning: 'no', uiError: 'no', filterMinCF: 0.001, filterBeta: 50, warmupTolerance: 3, missTolerance: 8 });
     const { renderer, scene, camera } = mindar; renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
     const ix = (t) => [].concat(t.mind); const maxIdx = Math.max(...mt.flatMap(ix)); const anchors = [];
     for (let k = 0; k <= maxIdx; k++) {
@@ -324,8 +357,8 @@ async function startAR() {
       an.onTargetLost = () => { A.found = false; if (!anchors.some((x) => x.found)) $('#scanUI').classList.remove('found'); };
     }
     await mindar.start();
-    $('#scanUI').classList.add('on'); $('#hud').classList.add('on'); show(null); qrStart();
-    if (!S.intro) { S.intro = 1; save(S); setTimeout(() => toast(`對準海報、展板、X 展架上的方塊，收集 ${need()} 塊解鎖你的方塊人格`, 5000), 600); }
+    $('#scanUI').classList.add('on'); $('#hud').classList.add('on'); $('#start').classList.add('off'); show(null); qrStart();
+
     const clock = new THREE.Clock();
     renderer.setAnimationLoop(() => { const dt = Math.min(clock.getDelta(), 0.05);
       for (const A of anchors) { if (!A.found) { A.G.visible = false; continue; } A.G.visible = true; A.t += dt; A.G.userData.tick(A.t);
@@ -333,7 +366,7 @@ async function startAR() {
       renderer.render(scene, camera); });
   } catch (e) { console.error(e); stopAR();
     const n = e && e.name; startFail(n === 'NotAllowedError' || /Permission/i.test(e && e.message) ? '相機權限被拒絕了。<small>到瀏覽器的網站設定把相機改成「允許」，再重新整理。</small>' : '相機開不起來：' + (e.message || n) + '<small>關掉其他用到相機的 App 後再試一次。</small>'); }
-  $('#toScan').disabled = false; refresh();
+  $('#toScan').disabled = false; $('#go').disabled = false; $('#go').textContent = '開啟相機 START AR'; refresh();
 }
 /* 自動浮出效果：板子上的插圖（fx/<名字>/ 去背圖層）從板面浮起來＋橘藍錯位＋3D 小方塊＋名牌 */
 function popFX(THREE, root, name, tg) {
@@ -342,8 +375,8 @@ function popFX(THREE, root, name, tg) {
   let asked = false;
   G.userData.tick = (t) => { if (!asked) { asked = true; load(); } if (!st.ready) return; if (st.t0 == null || t < st.last) st.t0 = st.t0 == null ? t : 0; st.last = t; tickFX(st, t - st.t0); };   // 第一次掃到才載入圖層
   const tl = new THREE.TextureLoader(), base = './fx/' + name + '/';
-  const tex = (f) => new Promise((ok) => tl.load(base + f + '?v=1204i', (x) => { x.colorSpace = THREE.SRGBColorSpace; x.anisotropy = 4; ok(x); }, undefined, () => ok(null)));
-  const load = () => fetch(base + 'fx.json?v=1204i', { cache: 'no-store' }).then((r) => r.json()).then(async (J) => {
+  const tex = (f) => new Promise((ok) => tl.load(base + f + '?v=1204j', (x) => { x.colorSpace = THREE.SRGBColorSpace; x.anisotropy = 4; ok(x); }, undefined, () => ok(null)));
+  const load = () => fetch(base + 'fx.json?v=1204j', { cache: 'no-store' }).then((r) => r.json()).then(async (J) => {
     const asp = J.H / J.W; st.asp = asp;
     const cov = null;   // 不放白色底板，只讓圖層浮起來
     if (cov) { st.cover = new THREE.Mesh(new THREE.PlaneGeometry(1, asp), new THREE.MeshBasicMaterial({ map: cov, transparent: true, opacity: 0, depthWrite: false })); st.cover.position.z = 0.002; st.cover.renderOrder = 1; G.add(st.cover); }
@@ -463,7 +496,7 @@ function arEffect(THREE, root) {
   return G;
 }
 function stopAR() { if (mindar) { try { mindar.renderer.setAnimationLoop(null); mindar.stop(); } catch (e) {} mindar = null; } $('#ar').classList.remove('on'); $('#ar').innerHTML = ''; $('#scanUI').classList.remove('on', 'found'); $('#hud').classList.remove('on'); show('home'); }
-function startFail(msg) { $('#startMsg').innerHTML = msg; $('#startErr').classList.add('on'); }
+function startFail(msg) { $('#start').classList.add('off'); $('#startMsg').innerHTML = msg; $('#startErr').classList.add('on'); }
 /* 相機畫面裡順便找大螢幕的 QR：對準就揭曉，不用切換模式 */
 let qrDet = null, qrBusy = false, qrLast = '', qrNag = 0; const qrCv = document.createElement('canvas'), qrX = qrCv.getContext('2d', { willReadFrequently: true });
 async function qrStart() {
@@ -541,7 +574,7 @@ $('#close').onclick = () => stopQR();
 function myCube() { if (S.shown) { showResult(); return; } if (!resultType(S)) { toast(`還要再收集 ${need() - count(S)} 塊`, 2500); return; }
   toast('走到大螢幕前面，用相機對準螢幕上的 QR，就會揭曉！', 4500); if (mindar) show(null); else startAR(); }
 $('#toBook').onclick = () => show('home'); $('#toReveal').onclick = myCube;
-$('#startGo').onclick = startAR; $('#startBook').onclick = () => { $('#startErr').classList.remove('on'); show('home'); };
+$('#startGo').onclick = startAR; $('#go').onclick = startAR; $('#goBook').onclick = () => { $('#start').classList.add('off'); show('home'); }; $('#startBook').onclick = () => { $('#startErr').classList.remove('on'); show('home'); };
 $('#toResult').onclick = myCube;
 $('#back').onclick = () => { show('home'); refresh(); };
 $('#toWall').onclick = showWall;
@@ -551,8 +584,8 @@ if (Q.has('demo')) { $('#demo').hidden = false; $('#demoBtns').innerHTML = TARGE
 
 buildGrid(); refresh();
 setInterval(() => document.querySelectorAll('.view.on .gt').forEach((g) => { g.classList.remove('glitch'); void g.offsetWidth; g.classList.add('glitch'); }), 4200);
-const pc = Q.get('pair'); if (pc) { history.replaceState(null, '', location.pathname + (Q.has('demo') ? '?demo' : '')); if (resultType(S)) { if (S.shown) showResult(); else show('home'); pair(pc); } else { toast(count(S) ? `還要再收集 ${need() - count(S)} 塊才能到大螢幕揭曉` : '先收集展場裡的方塊吧！如果你已經收集過，請用原本那個瀏覽器開啟', 5000); startAR(); } }
-else if (Q.has('demo')) show('home');
-else startAR();   // 一打開就是相機，圖鑑在下面的按鈕
+const pc = Q.get('pair'); if (pc) { history.replaceState(null, '', location.pathname + (Q.has('demo') ? '?demo' : '')); $('#start').classList.add('off'); if (resultType(S)) { if (S.shown) showResult(); else show('home'); pair(pc); } else { toast(count(S) ? `還要再收集 ${need() - count(S)} 塊才能到大螢幕揭曉` : '先收集展場裡的方塊吧！如果你已經收集過，請用原本那個瀏覽器開啟', 5000); show('home'); } }
+else if (Q.has('demo')) { $('#start').classList.add('off'); show('home'); }
+// 其他情況：先顯示開頭畫面（跟原本 AR 一樣按「開啟相機」）
 </script>
 </body></html>

@@ -1,5 +1,5 @@
 /* 共用：進度存檔、算人格、人格動畫、手機桌布、中繼站 */
-import { TARGETS, TYPES, TYPE_ORDER, QUESTIONS, UNLOCK, RELAY } from './config.js?v=1204i';
+import { TARGETS, TYPES, TYPE_ORDER, QUESTIONS, UNLOCK, RELAY } from './config.js?v=1204j';
 
 const KEY = 'lightcube_v2';
 export const need = () => Math.min(UNLOCK, TARGETS.length);
