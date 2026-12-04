@@ -324,7 +324,7 @@ function popFX(THREE, root, name, tg) {
   const tex = (f) => new Promise((ok) => tl.load(base + f, (x) => { x.colorSpace = THREE.SRGBColorSpace; x.anisotropy = 4; ok(x); }, undefined, () => ok(null)));
   const load = () => fetch(base + 'fx.json').then((r) => r.json()).then(async (J) => {
     const asp = J.H / J.W; st.asp = asp;
-    const cov = await tex('cover.jpg');
+    const cov = null;   // 不放白色底板，只讓圖層浮起來
     if (cov) { st.cover = new THREE.Mesh(new THREE.PlaneGeometry(1, asp), new THREE.MeshBasicMaterial({ map: cov, transparent: true, opacity: 0, depthWrite: false })); st.cover.position.z = 0.002; st.cover.renderOrder = 1; G.add(st.cover); }
     const txs = await Promise.all(J.layers.map((l) => tex(l.f)));
     J.layers.forEach((l, j) => { const x = txs[j]; if (!x) return;
@@ -332,7 +332,7 @@ function popFX(THREE, root, name, tg) {
       const geo = new THREE.PlaneGeometry(w, h);
       const sh = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: x, color: 0x000000, transparent: true, opacity: 0, depthWrite: false })); sh.position.set(cx, cy, 0.003); sh.renderOrder = 2; G.add(sh);
       const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: x, transparent: true, depthWrite: false })); m.renderOrder = 10 + (l.r || 0); G.add(m);
-      const zt = l.r ? 0.2 - 0.03 * (l.r - 1) : 0.05;
+      const zt = l.r ? Math.max(0.07, 0.2 - 0.025 * (l.r - 1)) : 0.05;
       st.L.push({ m, sh, cx, cy, zt, d: 0.1 + 0.09 * j, ph: j * 1.7 });
       if (l.r === 1) { st.top = st.L[st.L.length - 1];
         for (const c of [0xFF9505, 0x2660A4]) { const g = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: x, color: c, transparent: true, opacity: 0, depthWrite: false })); g.renderOrder = 9; G.add(g); st.ghosts.push(g); } } });
@@ -360,7 +360,7 @@ function tickFX(st, t) {
   if (st.cover) st.cover.material.opacity = Math.min(1, t / 0.35);
   for (const L of st.L) { const k = E((t - L.d) / 0.7), z = L.zt * k + Math.sin(t * 1.6 + L.ph) * 0.006 * k;
     L.m.position.set(L.cx, L.cy + z * 0.15, 0.004 + z); L.m.rotation.z = Math.sin(t * 0.9 + L.ph) * 0.015 * k;
-    L.sh.position.set(L.cx + z * 0.12, L.cy - z * 0.12, 0.003); L.sh.material.opacity = 0.28 * Math.min(1, k); }
+    L.sh.position.set(L.cx + z * 0.12, L.cy - z * 0.12, 0.003); L.sh.material.opacity = 0.2 * Math.min(1, k); }
   // 錯位故障：大約每 1.8 秒閃一次
   const gp = (t % 1.8), on = t > 0.9 && gp < 0.16, T = st.top;
   st.ghosts.forEach((g, i) => { if (!T) return; g.position.copy(T.m.position); g.rotation.z = T.m.rotation.z; g.position.z -= 0.002;

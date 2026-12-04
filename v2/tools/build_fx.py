@@ -4,11 +4,12 @@ import json, os, sys
 import numpy as np
 from PIL import Image
 from scipy import ndimage as nd
-SRC, OUT, MAXW, NL = 'targets', 'fx', 800, 5
+SRC, OUT, MAXW = 'targets', 'fx', 800
 PAPER = (243, 242, 237)
 names = sys.argv[1:] or sorted(f[:-4] for f in os.listdir(SRC) if f.endswith('.jpg'))
 for k in names:
-    im = Image.open(f'{SRC}/{k}.jpg').convert('RGB'); im.thumbnail((MAXW, MAXW), Image.LANCZOS)
+    full = k.endswith('_f'); NL = 9 if full else 5   # _f = 整張 X 展架，拆多一點層
+    im = Image.open(f'{SRC}/{k}.jpg').convert('RGB'); im.thumbnail((1100 if full else MAXW,) * 2, Image.LANCZOS)
     a = np.asarray(im).astype(np.int16); H, W = a.shape[:2]
     mx, mn = a.max(2), a.min(2); sat = (mx - mn) / np.maximum(mx, 1)
     passable = (sat < 0.16) & (mx > 150)                       # 紙色、細灰線、淡色格
@@ -24,10 +25,14 @@ for k in names:
     fl, fn = nd.label(fg)
     if fn == 0: print(k, 'no fg'); continue
     area = nd.sum(fg, fl, range(1, fn + 1)); order = np.argsort(-area)
-    keep = [int(order[i]) + 1 for i in range(min(NL, fn)) if area[order[i]] > 0.004 * W * H]
+    keep = [int(order[i]) + 1 for i in range(min(NL, fn)) if area[order[i]] > (0.0015 if full else 0.004) * W * H]
     rest = fg & ~np.isin(fl, keep)
     rest_l, _ = nd.label(rest); rs = nd.sum(rest, rest_l, range(1, rest_l.max() + 1)) if rest_l.max() else []
-    rest = np.isin(rest_l, [i + 1 for i, s in enumerate(rs) if s > 0.0008 * W * H])   # 丟掉雜點和小字
+    rest = np.isin(rest_l, [i + 1 for i, s in enumerate(rs) if s > (0.00015 if full else 0.0008) * W * H])   # 丟掉雜點和小字
+    if full:   # 整張展架：去掉貼邊的小記號和零碎小字
+        sl = nd.find_objects(rest_l); e = 0.04
+        bad = [i + 1 for i, o in enumerate(sl) if o is not None and (o[1].start < e * W or o[1].stop > (1 - e) * W or o[0].start < 0.025 * H or o[0].stop > 0.975 * H or rs[i] < 0.0004 * W * H)]
+        rest &= ~np.isin(rest_l, bad)
     os.makedirs(f'{OUT}/{k}', exist_ok=True)
     cov = a.copy(); cm = nd.binary_dilation(fg, iterations=3); cov[cm] = PAPER
     Image.fromarray(cov.astype(np.uint8)).save(f'{OUT}/{k}/cover.jpg', quality=82)

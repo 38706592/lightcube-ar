@@ -1,24 +1,24 @@
 /* 光影立方 AR 圖鑑 v2（測試版）— 所有內容都在這個檔案改
    ・要拿掉一塊板子：把 TARGETS 裡那一行刪掉（或在前面加 //），圖鑑、題目、掃描會自動跟著少一個。
-   ・mind：這塊板子在 targets.mind 裡是第幾張圖（從 0 開始）；null = 沒有辨識檔，只能用測試模式收集。辨識圖放在 targets/，順序：card poster main w1–w4 x1–x7 main_b w1_b–w4_b（大展板各有近拍、遠拍兩張）；mind 可以寫成 [近, 遠]。
+   ・mind：這塊板子在 targets.mind 裡是第幾張圖（從 0 開始）；null = 沒有辨識檔，只能用測試模式收集。辨識圖放在 targets/，順序看 MIND_IMAGES（大展板各有近拍、遠拍兩張；X 展架用整張）；mind 可以寫成 [近, 遠]。
    ・q：收集這塊時問第幾題（QUESTIONS 的編號）。 */
 // targets.mind 裡每張圖的名字（順序要跟編譯時一樣）；浮出效果的圖層在 fx/<名字>/
-export const MIND_IMAGES = ['card', 'poster', 'main', 'w1', 'w2', 'w3', 'w4', 'x1', 'x2', 'x3', 'x4', 'x5', 'x6', 'x7', 'main_b', 'w1_b', 'w2_b', 'w3_b', 'w4_b'];
+export const MIND_IMAGES = ['card', 'poster', 'main', 'w1', 'w2', 'w3', 'w4', 'main_b', 'w1_b', 'w2_b', 'w3_b', 'w4_b', 'x1_f', 'x2_f', 'x3_f', 'x4_f', 'x5_f', 'x6_f', 'x7_f'];
 export const TARGETS = [
   { id: 'card',   name: '酷卡',            where: '入口發放',   mind: 0,    q: 0  },
   { id: 'poster', name: 'A1 主視覺海報',    where: '校園各處',   mind: 1,    q: 13 },
-  { id: 'main',   name: '主視覺板',         where: '進門正對',   mind: [2, 14], q: 1  },
-  { id: 'w1',     name: '閃電展板・光',      where: 'W 牆第 1 片', mind: [3, 15], q: 2  },
-  { id: 'w2',     name: '閃電展板・方',      where: 'W 牆第 2 片', mind: [4, 16], q: 4  },
-  { id: 'w3',     name: '閃電展板・粒',      where: 'W 牆第 3 片', mind: [5, 17], q: 9  },
-  { id: 'w4',     name: '閃電展板・空',      where: 'W 牆第 4 片', mind: [6, 18], q: 6  },
-  { id: 'x1',     name: 'X 展架・展覽總介紹', where: '大門內側',   mind: 7, q: 11 },
-  { id: 'x2',     name: 'X 展架・參觀須知',   where: '大門內側',   mind: 8, q: 7  },
-  { id: 'x3',     name: 'X 展架・服務台',     where: '服務台',     mind: 9, q: 12 },
-  { id: 'x4',     name: 'X 展架・主光雕展演', where: '主舞台旁',   mind: 10, q: 3  },
-  { id: 'x5',     name: 'X 展架・學生光雕',   where: '學生光雕區', mind: 11, q: 8  },
-  { id: 'x6',     name: 'X 展架・學生作品科展', where: '作品展示區', mind: 12, q: 5 },
-  { id: 'x7',     name: 'X 展架・直播區',     where: '直播互動區', mind: 13, q: 10 },
+  { id: 'main',   name: '主視覺板',         where: '進門正對',   mind: [2, 7], q: 1  },
+  { id: 'w1',     name: '閃電展板・光',      where: 'W 牆第 1 片', mind: [3, 8], q: 2  },
+  { id: 'w2',     name: '閃電展板・方',      where: 'W 牆第 2 片', mind: [4, 9], q: 4  },
+  { id: 'w3',     name: '閃電展板・粒',      where: 'W 牆第 3 片', mind: [5, 10], q: 9  },
+  { id: 'w4',     name: '閃電展板・空',      where: 'W 牆第 4 片', mind: [6, 11], q: 6  },
+  { id: 'x1',     name: 'X 展架・展覽總介紹', where: '大門內側',   mind: 12, q: 11 },
+  { id: 'x2',     name: 'X 展架・參觀須知',   where: '大門內側',   mind: 13, q: 7  },
+  { id: 'x3',     name: 'X 展架・服務台',     where: '服務台',     mind: 14, q: 12 },
+  { id: 'x4',     name: 'X 展架・主光雕展演', where: '主舞台旁',   mind: 15, q: 3  },
+  { id: 'x5',     name: 'X 展架・學生光雕',   where: '學生光雕區', mind: 16, q: 8  },
+  { id: 'x6',     name: 'X 展架・學生作品科展', where: '作品展示區', mind: 17, q: 5 },
+  { id: 'x7',     name: 'X 展架・直播區',     where: '直播互動區', mind: 18, q: 10 },
 ];
 
 /* 收集幾塊就能解鎖方塊人格（超過圖鑑數量時會自動改成全部） */
