@@ -1,10 +1,14 @@
 /* 共用：進度存檔、算人格、人格動畫、手機桌布、中繼站 */
-import { TARGETS, TYPES, TYPE_ORDER, QUESTIONS, UNLOCK, RELAY } from './config.js?v=1204m';
+import { TARGETS, TYPES, TYPE_ORDER, QUESTIONS, UNLOCK, RELAY } from './config.js?v=1204n';
 
 const KEY = 'lightcube_v2';
 export const need = () => Math.min(UNLOCK, TARGETS.length);
 export function load() {
   let s; try { s = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { s = {}; }
+  // 開幕前（測試期間）留下的進度，12/5 00:00（台灣時間）以後第一次打開會自動清空，只清一次
+  const OPEN = Date.parse('2026-12-05T00:00:00+08:00');
+  if (s.since == null) s.since = s.got && Object.keys(s.got).length ? 0 : Date.now();
+  if (Date.now() >= OPEN && s.since < OPEN) s = { since: Date.now() };
   s.got = s.got || {};            // id → { a: 選項編號, t: 時間 }
   for (const id of Object.keys(s.got)) if (!TARGETS.find((t) => t.id === id)) delete s.got[id];   // 已刪除的板子不算
   return s;
