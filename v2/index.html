@@ -178,6 +178,9 @@ body.over #ar,body.over #scanUI,body.over #hud{visibility:hidden}
 #start .lnk span{font-family:var(--mono);font-size:11px;letter-spacing:1px;font-weight:700}
 #start .lnk:active{background:#000;color:#F6F4EF}
 #start .small{position:relative;font-family:var(--mono);font-size:11px;margin-top:12px;text-align:center}
+#resetBtn{display:block;margin:34px auto 0;padding:10px 18px;border:1px solid var(--line);color:var(--mute);font-family:var(--mono);font-size:12px;letter-spacing:.16em;background:none}
+#resetBtn:active{color:var(--paper);border-color:var(--or)}
+#mReset h3{margin:0 0 8px;font-size:22px;font-weight:900}#mReset p{margin:0 0 18px;color:var(--mute);font-size:14px;line-height:1.7}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 <script type="importmap">
@@ -209,7 +212,7 @@ body.over #ar,body.over #scanUI,body.over #hud{visibility:hidden}
 
 <!-- 圖鑑 -->
 <section class="view" id="home">
-  <div class="top"><a class="logo"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3 36 12 20 21 4 12Z" fill="#FF9505"/><path d="M4 12 20 21V38L4 29Z" fill="#2660A4"/><path d="M20 21 36 12V29L20 38Z" fill="#F4F2EC"/><path d="M20 3 36 12V29L20 38 4 29V12ZM4 12 20 21 36 12M20 21V38" fill="none" stroke="#0b0c10" stroke-width="1.4"/></svg><span>光影立方<small>治平高中 · 商管群</small></span></a><span class="mono">CUBE INDEX · 1204o</span></div>
+  <div class="top"><a class="logo"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3 36 12 20 21 4 12Z" fill="#FF9505"/><path d="M4 12 20 21V38L4 29Z" fill="#2660A4"/><path d="M20 21 36 12V29L20 38Z" fill="#F4F2EC"/><path d="M20 3 36 12V29L20 38 4 29V12ZM4 12 20 21 36 12M20 21V38" fill="none" stroke="#0b0c10" stroke-width="1.4"/></svg><span>光影立方<small>治平高中 · 商管群</small></span></a><span class="mono">CUBE INDEX · 1204p</span></div>
   <div class="crumb"><b>AR</b> / COLLECTION</div>
   <h1><span class="gt" data-t="方塊圖鑑">方塊圖鑑</span></h1>
   <p class="lead">展場裡藏著 <b id="nT">14</b> 塊方塊。用手機掃描海報和展板上的方塊，把它們收集起來，就能知道<b class="o" style="color:var(--or)">你是哪一種方塊</b>。</p>
@@ -217,6 +220,7 @@ body.over #ar,body.over #scanUI,body.over #hud{visibility:hidden}
     <div class="bar"><i id="pBar"></i></div><div class="cheer" id="cheer"></div></div>
   <div class="ghead"><b>收集進度</b><span>01 — <span id="nLast">14</span></span></div>
   <div class="grid" id="grid"></div>
+  <button id="resetBtn" type="button">↺ 重置進度 RESET</button>
   <div class="demo" id="demo" hidden>測試模式（不用相機，直接收集）：<div id="demoBtns"></div><button id="reset">清除進度</button></div>
 </section>
 
@@ -238,14 +242,15 @@ body.over #ar,body.over #scanUI,body.over #hud{visibility:hidden}
 <div class="dock" id="dockResult" hidden><button class="btn sec" id="back" style="flex:.6">圖鑑</button><button class="btn sec" id="toWall">手機桌布</button><button class="btn pri" id="toScreen">回到相機 <span class="ar">→</span></button></div>
 
 <div class="modal" id="mCollect"><div class="sheet" id="sheet"></div></div>
+<div class="modal" id="mReset"><div class="sheet"><h3>要重置收集進度嗎？</h3><p>手機上的收集紀錄、回答、方塊人格都會清掉，回到 0 塊重新開始。<br>重新收集滿 6 塊後，可以再到大螢幕揭曉一次。</p><div class="row"><button class="btn sec" id="resetNo">取消</button><button class="btn pri" id="resetYes">重置</button></div></div></div>
 <div class="modal" id="mWall"><div class="sheet"><img id="wallImg" alt="手機桌布"><div class="small" id="wallHint"></div><div class="row"><a class="btn sec" id="wallDl" download="光影立方_我的方塊.png" >下載</a><button class="btn pri" id="wallOk">完成</button></div></div></div>
 <div id="qrv"><video id="qrVideo" playsinline muted></video><div class="box"></div><div class="hint">掃描大螢幕上的 QR Code<small>PAIR WITH SCREEN</small></div></div>
 <div id="toast"></div>
 <canvas id="fx"></canvas>
 
 <script type="module">
-import { TARGETS, TYPES, TYPE_ORDER, QUESTIONS, CHEER, MIND_IMAGES } from './config.js?v=1204o';
-import { load, save, count, need, scores, resultType, drawType, setFlat, wallpaper, sendToScreen } from './core.js?v=1204o';
+import { TARGETS, TYPES, TYPE_ORDER, QUESTIONS, CHEER, MIND_IMAGES } from './config.js?v=1204p';
+import { load, save, count, need, scores, resultType, drawType, setFlat, wallpaper, sendToScreen } from './core.js?v=1204p';
 setFlat(true);
 const $ = (s) => document.querySelector(s), Q = new URLSearchParams(location.search);
 let S = load();
@@ -347,7 +352,7 @@ async function startAR() {
   try {
     const THREE = await import('three'); const { MindARThree } = await import('mindar-image-three');
     $('#ar').classList.add('on'); $('#ar').innerHTML = '';
-    mindar = new MindARThree({ container: $('#ar'), imageTargetSrc: Q.get('mind') || './targets.mind?v=1204o', uiLoading: 'no', uiScanning: 'no', uiError: 'no', filterMinCF: 0.001, filterBeta: 50, warmupTolerance: 3, missTolerance: 8 });
+    mindar = new MindARThree({ container: $('#ar'), imageTargetSrc: Q.get('mind') || './targets.mind?v=1204p', uiLoading: 'no', uiScanning: 'no', uiError: 'no', filterMinCF: 0.001, filterBeta: 50, warmupTolerance: 3, missTolerance: 8 });
     const { renderer, scene, camera } = mindar; renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
     const ix = (t) => [].concat(t.mind); const maxIdx = Math.max(...mt.flatMap(ix)); const anchors = [];
     for (let k = 0; k <= maxIdx; k++) {
@@ -375,8 +380,8 @@ function popFX(THREE, root, name, tg) {
   let asked = false;
   G.userData.tick = (t) => { if (!asked) { asked = true; load(); } if (!st.ready) return; if (st.t0 == null || t < st.last) st.t0 = st.t0 == null ? t : 0; st.last = t; tickFX(st, t - st.t0); };   // 第一次掃到才載入圖層
   const tl = new THREE.TextureLoader(), base = './fx/' + name + '/';
-  const tex = (f) => new Promise((ok) => tl.load(base + f + '?v=1204o', (x) => { x.colorSpace = THREE.SRGBColorSpace; x.anisotropy = 4; ok(x); }, undefined, () => ok(null)));
-  const load = () => fetch(base + 'fx.json?v=1204o', { cache: 'no-store' }).then((r) => r.json()).then(async (J) => {
+  const tex = (f) => new Promise((ok) => tl.load(base + f + '?v=1204p', (x) => { x.colorSpace = THREE.SRGBColorSpace; x.anisotropy = 4; ok(x); }, undefined, () => ok(null)));
+  const load = () => fetch(base + 'fx.json?v=1204p', { cache: 'no-store' }).then((r) => r.json()).then(async (J) => {
     const asp = J.H / J.W; st.asp = asp;
     const cov = null;   // 不放白色底板，只讓圖層浮起來
     if (cov) { st.cover = new THREE.Mesh(new THREE.PlaneGeometry(1, asp), new THREE.MeshBasicMaterial({ map: cov, transparent: true, opacity: 0, depthWrite: false })); st.cover.position.z = 0.002; st.cover.renderOrder = 1; G.add(st.cover); }
@@ -575,7 +580,9 @@ $('#toScan').onclick = startAR;
 $('#close').onclick = () => stopQR();
 function myCube() { if (S.shown) { showResult(); return; } if (!resultType(S)) { toast(`還要再收集 ${need() - count(S)} 塊`, 2500); return; }
   toast('走到大螢幕前面，用相機對準螢幕上的 QR，就會揭曉！', 4500); if (mindar) show(null); else startAR(); }
-$('#toBook').onclick = () => show('home'); $('#toReveal').onclick = myCube;
+$('#toBook').onclick = () => show('home');
+$('#resetBtn').onclick = () => $('#mReset').classList.add('on'); $('#resetNo').onclick = () => $('#mReset').classList.remove('on');
+$('#resetYes').onclick = () => { localStorage.removeItem('lightcube_v2'); S = load(); RT = null; $('#mReset').classList.remove('on'); refresh(); show('home'); toast('進度已重置，重新開始收集吧！', 3000); vib(30); }; $('#toReveal').onclick = myCube;
 $('#startGo').onclick = startAR; $('#go').onclick = startAR; $('#goBook').onclick = () => { $('#start').classList.add('off'); show('home'); }; $('#startBook').onclick = () => { $('#startErr').classList.remove('on'); show('home'); };
 $('#toResult').onclick = myCube;
 $('#back').onclick = () => { show('home'); refresh(); };
