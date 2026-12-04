@@ -48,13 +48,17 @@ function cubeOf(X, x, y, s, col, k = 1) { iso(X, x, y, s, shade(col, 1.12 * k), 
 function stripes(X, x, y, s, a) { X.save(); X.beginPath(); const w = s * 0.866; X.moveTo(x - w, y - s * 0.5); X.lineTo(x, y); X.lineTo(x, y + s); X.lineTo(x - w, y + s * 0.5); X.closePath(); X.clip(); X.fillStyle = `rgba(0,0,0,${a})`; for (let k = -s; k < s * 2; k += s / 5) X.fillRect(x - w, y - s + k, w, s / 12); X.restore(); }
 
 /* drawType：在 (cx,cy) 畫人格的動畫主角，R = 大小，t = 秒 */
+let FLAT = false;
+export function setFlat(v) { FLAT = !!v; }   // 手機圖鑑：不畫外圈光暈，跟官網一樣平面
 export function drawType(X, type, t, cx, cy, R) {
   const T = TYPES[type]; const s = R * 0.42;
   X.save();
-  glow(X, cx, cy, R * 1.6, T.color, 0.22 + 0.06 * Math.sin(t * 2));
-  // 背景同心圓
-  X.strokeStyle = rgba(T.color, 0.12); X.lineWidth = Math.max(1, R * 0.006);
-  for (let k = 1; k <= 7; k++) { X.beginPath(); X.arc(cx, cy, R * (0.3 + k * 0.17) + Math.sin(t * 1.2 + k) * R * 0.01, 0, 7); X.stroke(); }
+  if (!FLAT) {
+    glow(X, cx, cy, R * 1.6, T.color, 0.22 + 0.06 * Math.sin(t * 2));
+    // 背景同心圓
+    X.strokeStyle = rgba(T.color, 0.12); X.lineWidth = Math.max(1, R * 0.006);
+    for (let k = 1; k <= 7; k++) { X.beginPath(); X.arc(cx, cy, R * (0.3 + k * 0.17) + Math.sin(t * 1.2 + k) * R * 0.01, 0, 7); X.stroke(); }
+  }
   const bob = Math.sin(t * 1.6) * R * 0.03;
   if (type === 'spark') {
     cubeOf(X, cx, cy + s * 0.2 + bob, s, BL, 0.9); stripes(X, cx, cy + s * 0.2 + bob, s, 0.25);
@@ -110,24 +114,40 @@ export function drawBg(X, W, H, t, col = OR) {
 
 /* ---------- 手機桌布 1080×2340 ---------- */
 export async function wallpaper(s, type) {
+  // 跟官網同一套：墨黑底、細格線、同心細環、錯位大字、等寬英文小標
   const W = 1080, H = 2340, c = document.createElement('canvas'); c.width = W; c.height = H; const X = c.getContext('2d');
+  const F = '"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif', G = '"Space Grotesk",' + F, M = '"Space Mono",Consolas,monospace';
+  try { await Promise.all(['900 170px "Noto Sans TC"', '700 40px "Space Grotesk"', '400 28px "Space Mono"'].map((f) => document.fonts.load(f))); } catch (e) {}
   await document.fonts.ready;
-  const T = TYPES[type], n = count(s), all = n >= TARGETS.length, F = '"Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif';
-  drawBg(X, W, H, 3.3);
-  drawType(X, type, 1.7, W / 2, 1060, 400);
-  X.textAlign = 'center';
-  X.font = `700 34px ${F}`; X.fillStyle = OR; X.fillText('PROJECTION MAPPING ｜ 光影立方', W / 2, 330);
-  X.font = `700 44px ${F}`; X.fillStyle = 'rgba(243,242,237,.7)'; X.fillText('我的方塊人格', W / 2, 1580);
-  const nm = T.name; X.font = `900 150px ${F}`;
-  X.fillStyle = BL; X.fillText(nm, W / 2 + 8, 1758); X.fillStyle = OR; X.fillText(nm, W / 2 - 5, 1745); X.fillStyle = CR; X.fillText(nm, W / 2, 1750);
-  X.font = `700 54px ${F}`; X.fillStyle = T.color === CR ? '#8DB0E0' : T.color; X.fillText('・' + T.role + '・', W / 2, 1840);
-  X.font = `500 44px ${F}`; X.fillStyle = 'rgba(243,242,237,.85)'; X.fillText(T.line, W / 2, 1930);
-  // 收集格子
-  const N = TARGETS.length, gw = 44, gap = 12, tw = N * gw + (N - 1) * gap; let x0 = W / 2 - tw / 2;
-  TARGETS.forEach((tg, i) => { const ok = !!s.got[tg.id]; X.fillStyle = ok ? OR : 'rgba(243,242,237,.15)'; X.fillRect(x0 + i * (gw + gap), 2020, gw, gw); });
-  X.font = `700 36px ${F}`; X.fillStyle = all ? '#FFD27A' : 'rgba(243,242,237,.6)'; X.fillText(all ? '★ 全部收集完成 ★' : `收集 ${n} / ${N}`, W / 2, 2120);
-  X.font = `500 30px ${F}`; X.fillStyle = 'rgba(243,242,237,.45)'; X.fillText('光影立方 LIGHT CUBE 2026　12.05 – 12.19　治平高中 跆拳道館', W / 2, 2230);
-  if (all) { X.strokeStyle = '#FFD27A'; X.lineWidth = 6; X.strokeRect(40, 40, W - 80, H - 80); }
+  const T = TYPES[type], n = count(s), N = TARGETS.length, all = n >= N, L = 90, pad2 = (v) => String(v).padStart(2, '0');
+  X.fillStyle = '#0b0c10'; X.fillRect(0, 0, W, H);
+  let g = X.createRadialGradient(W * 0.8, H * 0.12, 0, W * 0.8, H * 0.12, H * 0.7); g.addColorStop(0, '#1a1f2b'); g.addColorStop(1, 'rgba(11,12,16,0)'); X.fillStyle = g; X.fillRect(0, 0, W, H);
+  for (let y = 0; y < H * 0.62; y += 60) { X.fillStyle = `rgba(79,143,220,${0.08 * (1 - y / (H * 0.62))})`; X.fillRect(0, y, W, 2); }
+  for (let x = 0; x < W; x += 60) { g = X.createLinearGradient(0, 0, 0, H * 0.62); g.addColorStop(0, 'rgba(79,143,220,.08)'); g.addColorStop(1, 'rgba(79,143,220,0)'); X.fillStyle = g; X.fillRect(x, 0, 2, H * 0.62); }
+  X.lineWidth = 2; for (let k = 1; k < 40; k++) { X.strokeStyle = `rgba(244,242,236,${0.08 * (1 - k / 40)})`; X.beginPath(); X.arc(W * 0.86, H * 0.1, k * 26, 0, 7); X.stroke(); }
+  // 小標
+  X.textAlign = 'left'; X.font = `400 26px ${M}`; X.fillStyle = OR; X.fillText('LIGHT CUBE', L, 830); X.fillStyle = '#8c919c'; X.fillText(' / MY CUBE TYPE', L + X.measureText('LIGHT CUBE').width, 830);
+  X.textAlign = 'right'; X.fillStyle = '#4f8fdc'; X.fillText('NO.' + pad2(TYPE_ORDER.indexOf(type) + 1) + ' / 06', W - L, 830);
+  X.fillStyle = 'rgba(244,242,236,.9)'; X.fillRect(L, 860, W - 2 * L, 3);
+  // 人格圖
+  const was = FLAT; FLAT = true; drawType(X, type, 1.7, W / 2, 1180, 330); FLAT = was;
+  // 角色標籤＋大字
+  X.textAlign = 'left'; X.font = `900 40px ${F}`; const rw = X.measureText(T.role).width + 44;
+  X.fillStyle = BL; X.fillRect(L, 1480, rw, 62); X.fillStyle = '#F4F2EC'; X.fillText(T.role, L + 22, 1525);
+  X.font = `900 170px ${F}`; const ny = 1720;
+  X.fillStyle = BL; X.fillText(T.name, L + 7, ny + 5); X.fillStyle = OR; X.fillText(T.name, L - 8, ny - 5); X.fillStyle = '#F4F2EC'; X.fillText(T.name, L, ny);
+  X.font = `700 44px ${F}`; X.fillStyle = 'rgba(244,242,236,.88)'; X.fillText('「' + T.line + '」', L - 20, 1830);
+  // 收集格
+  X.fillStyle = 'rgba(244,242,236,.14)'; X.fillRect(L, 1920, W - 2 * L, 2);
+  const gw = (W - 2 * L - (N - 1) * 10) / N; TARGETS.forEach((tg, i) => { X.fillStyle = s.got[tg.id] ? (all ? '#FFD27A' : OR) : 'rgba(244,242,236,.12)'; X.fillRect(L + i * (gw + 10), 1965, gw, gw); });
+  X.font = `400 26px ${M}`; X.fillStyle = '#8c919c'; X.fillText('COLLECTED', L, 2070); X.textAlign = 'right'; X.font = `700 40px ${G}`; X.fillStyle = all ? '#FFD27A' : '#F4F2EC'; X.fillText(pad2(n) + ' / ' + pad2(N), W - L, 2074);
+  // 底部
+  X.fillStyle = 'rgba(244,242,236,.14)'; X.fillRect(L, 2130, W - 2 * L, 2);
+  X.textAlign = 'left'; X.font = `900 34px ${F}`; X.fillStyle = '#F4F2EC'; X.fillText('光影立方', L, 2195);
+  X.font = `400 22px ${M}`; X.fillStyle = '#8c919c'; X.fillText('2026.12.05 – 12.19', L, 2240);
+  X.textAlign = 'right'; X.font = `700 26px ${F}`; X.fillStyle = '#c9ccd3'; X.fillText('治平高中 · 跆拳道館', W - L, 2195);
+  X.font = `400 22px ${M}`; X.fillStyle = all ? '#FFD27A' : '#8c919c'; X.fillText(all ? 'COMPLETE · GOLD EDITION' : 'EVERY CUBE IS A PIXEL OF LIGHT.', W - L, 2240);
+  if (all) { X.strokeStyle = '#FFD27A'; X.lineWidth = 6; X.strokeRect(36, 36, W - 72, H - 72); }
   return c.toDataURL('image/png');
 }
 

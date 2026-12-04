@@ -3,170 +3,217 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0D0E12">
 <title>光影立方｜方塊圖鑑</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Space+Grotesk:wght@500;700&family=Space+Mono:wght@400;700&display=swap">
 <style>
-:root{--bg:#0D0E12;--or:#FF9505;--bl:#2660A4;--lb:#8DB0E0;--wh:#F3F2ED;--gr:#9AA0AA;--card:#171920}
+/* 跟官網同一套：paper / ink / blue / orange，直角、細線、錯位字 */
+:root{--ink:#0b0c10;--ink2:#14161c;--ink3:#1d2029;--paper:#F4F2EC;--blue:#2660A4;--blue2:#4f8fdc;--or:#FF9505;--mute:#8c919c;--line:rgba(244,242,236,.14);
+  --cjk:'Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif;--gro:'Space Grotesk','Noto Sans TC',sans-serif;--mono:'Space Mono',Consolas,monospace;--ease:cubic-bezier(.2,.8,.2,1)}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
-html,body{height:100%;background:var(--bg);color:var(--wh);font-family:"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;overflow:hidden}
+html,body{height:100%;background:var(--ink);color:var(--paper);font-family:var(--cjk);overflow:hidden;-webkit-font-smoothing:antialiased}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
-#bg{position:fixed;inset:0;width:100%;height:100%;z-index:0}
-.view{position:fixed;inset:0;z-index:2;overflow-y:auto;padding:calc(env(safe-area-inset-top) + 18px) 18px calc(env(safe-area-inset-bottom) + 110px);opacity:0;pointer-events:none;transform:translateY(16px);transition:opacity .45s,transform .45s}
+.mono{font-family:var(--mono);letter-spacing:.2em}
+#bg{position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(ellipse at 80% 18%,#1a1f2b 0,var(--ink) 60%)}
+#bg::before{content:"";position:absolute;inset:0;opacity:.55;background-image:linear-gradient(rgba(79,143,220,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(79,143,220,.08) 1px,transparent 1px);background-size:40px 40px;
+  -webkit-mask:linear-gradient(180deg,#000,transparent 75%);mask:linear-gradient(180deg,#000,transparent 75%)}
+#bg::after{content:"";position:absolute;right:-40vw;top:-20vw;width:110vw;height:110vw;border-radius:50%;opacity:.35;background:repeating-radial-gradient(circle,rgba(244,242,236,.14) 0 1px,transparent 1px 14px);
+  -webkit-mask:radial-gradient(circle,#000 30%,transparent 70%);mask:radial-gradient(circle,#000 30%,transparent 70%)}
+body::after{content:"";position:fixed;inset:-50%;z-index:20;pointer-events:none;opacity:.07;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");animation:grain .9s steps(4) infinite}
+@keyframes grain{0%{transform:translate(0,0)}25%{transform:translate(-3%,2%)}50%{transform:translate(2%,-3%)}75%{transform:translate(-2%,-1%)}}
+.view{position:fixed;inset:0;z-index:2;overflow-y:auto;padding:calc(env(safe-area-inset-top) + 14px) 20px calc(env(safe-area-inset-bottom) + 108px);opacity:0;pointer-events:none;transform:translateY(24px);transition:opacity .6s var(--ease),transform .6s var(--ease)}
 .view.on{opacity:1;pointer-events:auto;transform:none}
-.top{display:flex;justify-content:space-between;align-items:center;font-size:12px;letter-spacing:3px;color:var(--or);border-bottom:2px solid rgba(255,149,5,.6);padding-bottom:10px}
-.top b{color:var(--wh);font-size:16px;letter-spacing:2px}
-h1{font-size:40px;font-weight:900;margin:22px 0 4px;letter-spacing:2px;text-shadow:3px 3px 0 var(--or),6px 6px 0 var(--bl)}
-.lead{color:#c9cbd2;font-size:15px;line-height:1.6}
-/* 進度 */
-.prog{display:flex;gap:16px;align-items:center;margin:20px 0 18px;background:var(--card);border:1px solid #2a2d36;border-radius:16px;padding:14px 16px}
-.ring{width:74px;height:74px;flex:none;position:relative}
-.ring svg{transform:rotate(-90deg)}
-.ring b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:900}
-.ring b small{font-size:12px;color:var(--gr);margin-left:2px}
-.cheer{font-size:15px;line-height:1.55;font-weight:700}
-.cheer small{display:block;color:var(--gr);font-weight:400;font-size:12px;margin-top:4px}
-/* 圖鑑 */
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.cell{aspect-ratio:3/4;background:var(--card);border:1px solid #2a2d36;border-radius:12px;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;padding:8px;transition:transform .3s}
-.cell .no{position:absolute;left:8px;top:6px;font-size:11px;color:var(--gr);font-family:Consolas,monospace}
-.cell canvas{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);width:78%;height:auto}
-.cell .q{position:absolute;left:0;right:0;top:34%;text-align:center;font-size:34px;font-weight:900;color:#2c2f39}
-.cell .nm{font-size:11px;line-height:1.3;color:var(--gr);position:relative}
-.cell.got{border-color:rgba(255,149,5,.7);box-shadow:0 0 18px rgba(255,149,5,.18)}
-.cell.got .nm{color:var(--wh);font-weight:700}
-.cell.new{animation:pop .9s cubic-bezier(.2,1.4,.4,1)}
-@keyframes pop{0%{transform:scale(.6) rotateY(90deg)}100%{transform:none}}
-/* 下方按鈕 */
-.dock{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;gap:10px;padding:12px 16px calc(env(safe-area-inset-bottom) + 14px);background:linear-gradient(transparent,rgba(13,14,18,.92) 30%)}
-.btn{flex:1;height:56px;border-radius:14px;font-size:17px;font-weight:900;display:flex;align-items:center;justify-content:center;gap:8px}
-.btn.pri{background:var(--or);color:#111;box-shadow:0 6px 24px rgba(255,149,5,.35)}
-.btn.sec{background:#20232c;border:1px solid #363a46}
-.btn[disabled]{opacity:.45}
-.btn.glow{animation:glow 1.6s ease-in-out infinite}
-@keyframes glow{50%{box-shadow:0 0 34px rgba(255,149,5,.75)}}
-/* AR */
+/* 頂列（同官網 logo） */
+.top{display:flex;justify-content:space-between;align-items:center;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.logo{display:flex;align-items:center;gap:10px;font-weight:900;font-size:16px;letter-spacing:.08em}
+.logo svg{width:28px;height:28px}
+.logo small{display:block;font-weight:700;font-size:10px;letter-spacing:.12em;color:#c9ccd3;line-height:1.2;margin-top:2px}
+.top .mono{font-size:10px;color:var(--mute)}
+/* 錯位標題 */
+.crumb{font-family:var(--mono);font-size:11px;letter-spacing:.3em;color:var(--mute);margin:34px 0 12px}
+.crumb b{color:var(--or);font-weight:400}
+.gt{position:relative;display:inline-block;font-weight:900;line-height:1;letter-spacing:.02em;color:var(--paper);isolation:isolate}
+.gt::before,.gt::after{content:attr(data-t);position:absolute;inset:0;pointer-events:none}
+.gt::before{color:var(--or);transform:translate(-.045em,-.03em);z-index:-1}
+.gt::after{color:var(--blue);transform:translate(.04em,.03em);z-index:-2}
+.gt.glitch{animation:gshake .26s steps(2) 1}.gt.glitch::before{animation:gs1 .26s steps(3) 1}.gt.glitch::after{animation:gs2 .26s steps(3) 1}
+@keyframes gshake{33%{transform:translate(.03em,-.01em)}66%{transform:translate(-.02em,.01em)}}
+@keyframes gs1{0%{clip-path:inset(10% 0 60% 0);transform:translate(-.12em,-.03em)}50%{clip-path:inset(55% 0 20% 0);transform:translate(.1em,-.03em)}100%{clip-path:inset(0);transform:translate(-.045em,-.03em)}}
+@keyframes gs2{0%{clip-path:inset(40% 0 35% 0);transform:translate(.14em,.03em)}50%{clip-path:inset(5% 0 75% 0);transform:translate(-.1em,.03em)}100%{clip-path:inset(0);transform:translate(.04em,.03em)}}
+h1{font-size:58px}
+.lead{color:#c4c7cf;font-size:15px;line-height:1.75;margin-top:20px}
+.lead b{color:var(--paper)}
+/* 進度（同官網 stat） */
+.prog{margin:28px 0 26px;border-top:2px solid var(--paper);padding-top:16px;display:grid;grid-template-columns:auto 1fr;gap:4px 18px;align-items:end}
+.prog .num{font-family:var(--gro);font-weight:700;font-size:64px;line-height:.9;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.prog .num sup{font-size:.34em;color:var(--or);letter-spacing:0;vertical-align:top;margin-left:.15em}
+.prog .en{font-family:var(--mono);font-size:10px;letter-spacing:.25em;color:var(--blue2);text-align:right;align-self:start}
+.bar{grid-column:1/-1;height:3px;background:var(--ink3);margin-top:14px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--or),var(--blue2));transition:width 1.2s var(--ease)}
+.cheer{grid-column:1/-1;font-weight:700;font-size:15px;line-height:1.6;margin-top:12px}
+.cheer small{display:block;font-family:var(--mono);font-weight:400;font-size:10px;letter-spacing:.2em;color:var(--mute);margin-top:4px}
+/* 圖鑑格 */
+.ghead{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
+.ghead b{font-size:18px;font-weight:900}.ghead span{font-family:var(--mono);font-size:10px;letter-spacing:.25em;color:var(--mute)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);border-left:1px solid var(--line)}
+.cell{aspect-ratio:3/4;position:relative;overflow:hidden;border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:8px 8px 9px;display:flex;flex-direction:column;justify-content:flex-end;
+  background:repeating-linear-gradient(45deg,transparent 0 6px,rgba(255,255,255,.025) 6px 12px)}
+.cell .no{position:absolute;left:8px;top:6px;font-family:var(--gro);font-weight:700;font-size:18px;line-height:1;color:#3a3e48}
+.cell canvas{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:74%;height:auto}
+.cell .q{position:absolute;left:0;right:0;top:36%;text-align:center;font-family:var(--mono);font-size:11px;letter-spacing:.25em;color:#4a4f5a}
+.cell .nm{position:relative;font-size:11px;line-height:1.35;color:var(--mute)}
+.cell.got{background:var(--ink2)}
+.cell.got .no{color:var(--or)}
+.cell.got .nm{color:var(--paper);font-weight:700}
+.cell.got::after{content:"";position:absolute;left:0;top:0;width:0;height:0;border-left:14px solid var(--or);border-bottom:14px solid transparent;opacity:0}
+.cell.got::after{left:auto;right:0;border-left:0;border-right:14px solid var(--or);opacity:1}
+.cell.new{animation:pop .8s var(--ease)}
+@keyframes pop{0%{clip-path:inset(0 0 100% 0);background:var(--or)}60%{clip-path:inset(0);background:var(--or)}100%{background:var(--ink2)}}
+/* 按鈕（同官網 .btn 切角） */
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;gap:8px;padding:12px 16px calc(env(safe-area-inset-bottom) + 14px);background:rgba(11,12,16,.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line)}
+.btn{flex:1;height:54px;display:flex;align-items:center;justify-content:center;gap:10px;font-weight:900;font-size:16px;letter-spacing:.08em;position:relative;overflow:hidden;isolation:isolate;text-decoration:none;
+  clip-path:polygon(0 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%)}
+.btn .ar{font-family:var(--gro);font-weight:700}
+.btn.pri{background:var(--paper);color:var(--ink)}
+.btn.pri::before{content:"";position:absolute;inset:0;background:var(--or);transform:translateX(-101%);transition:transform .5s var(--ease);z-index:-1}
+.btn.pri:active::before,.btn.pri.hot::before{transform:none}
+.btn.sec{background:transparent;color:var(--paper);box-shadow:inset 0 0 0 1.5px var(--line)}
+.btn[disabled]{color:var(--mute)}
+.btn.ready{box-shadow:inset 0 0 0 2px var(--or);color:var(--or)}
+/* AR 掃描框 */
 #ar{position:fixed;inset:0;z-index:1;display:none}
 #ar.on{display:block}
 #scanUI{position:fixed;inset:0;z-index:4;pointer-events:none;display:none}
 #scanUI.on{display:block}
 #scanUI .box{position:absolute;left:50%;top:44%;width:68vw;height:68vw;max-width:340px;max-height:340px;transform:translate(-50%,-50%)}
-#scanUI .box i{position:absolute;width:34px;height:34px;border:4px solid var(--or)}
+#scanUI .box i{position:absolute;width:26px;height:26px;border:2px solid var(--paper)}
 #scanUI .box i:nth-child(1){left:0;top:0;border-right:0;border-bottom:0}#scanUI .box i:nth-child(2){right:0;top:0;border-left:0;border-bottom:0}
 #scanUI .box i:nth-child(3){left:0;bottom:0;border-right:0;border-top:0}#scanUI .box i:nth-child(4){right:0;bottom:0;border-left:0;border-top:0}
-#scanUI .line{position:absolute;left:6%;right:6%;height:3px;background:var(--or);box-shadow:0 0 14px var(--or);animation:sl 2s ease-in-out infinite}
-@keyframes sl{0%,100%{top:8%}50%{top:90%}}
-#scanUI .hint{position:absolute;left:20px;right:20px;top:calc(44% + min(34vw,170px) + 24px);text-align:center;font-size:16px;font-weight:700;text-shadow:0 2px 8px #000}
+#scanUI .line{position:absolute;left:0;right:0;height:2px;background:var(--or);box-shadow:0 0 18px var(--or);animation:sl 2.6s linear infinite}
+@keyframes sl{0%{top:4%}100%{top:96%}}
+#scanUI .hint{position:absolute;left:20px;right:20px;top:calc(44% + min(34vw,170px) + 22px);text-align:center;font-size:15px;font-weight:700;text-shadow:0 2px 8px #000}
+#scanUI .hint small{display:block;font-family:var(--mono);font-weight:400;font-size:10px;letter-spacing:.25em;color:var(--or);margin-top:6px}
 #scanUI.found .box,#scanUI.found .hint{opacity:0;transition:opacity .3s}
-#close{position:fixed;z-index:6;right:16px;top:calc(env(safe-area-inset-top) + 14px);width:44px;height:44px;border-radius:50%;background:rgba(0,0,0,.6);font-size:22px;display:none}
+#close{position:fixed;z-index:6;right:16px;top:calc(env(safe-area-inset-top) + 14px);width:44px;height:44px;background:rgba(11,12,16,.7);border:1px solid var(--line);font-family:var(--gro);font-size:20px;display:none}
 #close.on{display:block}
 /* 收集視窗 */
-.modal{position:fixed;inset:0;z-index:8;display:flex;align-items:flex-end;justify-content:center;background:rgba(5,6,9,.55);opacity:0;pointer-events:none;transition:opacity .35s}
+.modal{position:fixed;inset:0;z-index:8;display:flex;align-items:flex-end;justify-content:center;background:rgba(5,6,9,.6);opacity:0;pointer-events:none;transition:opacity .35s}
 .modal.on{opacity:1;pointer-events:auto}
-.sheet{width:100%;max-width:520px;background:#14161c;border-top:3px solid var(--or);border-radius:22px 22px 0 0;padding:22px 20px calc(env(safe-area-inset-bottom) + 22px);transform:translateY(40px);transition:transform .45s cubic-bezier(.2,1.2,.4,1)}
+.sheet{width:100%;max-width:520px;background:var(--ink2);border-top:3px solid var(--or);padding:22px 20px calc(env(safe-area-inset-bottom) + 22px);transform:translateY(40px);transition:transform .5s var(--ease)}
 .modal.on .sheet{transform:none}
-.newtag{display:inline-block;background:var(--or);color:#111;font-weight:900;font-size:13px;padding:3px 10px;border-radius:20px;letter-spacing:2px}
-.sheet h2{font-size:26px;margin:10px 0 2px}
-.sheet .where{color:var(--gr);font-size:13px}
-.qq{font-size:19px;font-weight:900;line-height:1.5;margin:18px 0 12px}
-.opts{display:grid;gap:10px}
-.opt{text-align:left;background:#1d2028;border:1px solid #343844;border-radius:14px;padding:15px 16px;font-size:16px;font-weight:700;opacity:0;transform:translateX(-14px);transition:opacity .35s,transform .35s,background .2s,border-color .2s}
+.newtag{display:inline-block;background:var(--or);color:var(--ink);font-family:var(--mono);font-weight:700;font-size:11px;padding:3px 10px;letter-spacing:.2em}
+.sheet .tagrow{display:flex;justify-content:space-between;align-items:center}
+.sheet .tagrow .mono{font-size:10px;color:var(--mute)}
+.sheet h2{font-size:30px;margin:14px 0 4px}
+.sheet .where{color:var(--mute);font-size:13px}
+.qq{font-size:18px;font-weight:900;line-height:1.55;margin:20px 0 6px;padding-top:16px;border-top:1px solid var(--line)}
+.qq small{display:block;font-family:var(--mono);font-weight:400;font-size:10px;letter-spacing:.25em;color:var(--blue2);margin-bottom:6px}
+.opts{list-style:none;border-top:1px solid var(--line)}
+.opt{width:100%;display:grid;grid-template-columns:34px 1fr;gap:6px;text-align:left;padding:15px 4px;border-bottom:1px solid var(--line);font-size:16px;font-weight:700;line-height:1.45;opacity:0;transform:translateX(-14px);transition:opacity .4s var(--ease),transform .4s var(--ease),background .2s,color .2s}
+.opt b{font-family:var(--gro);color:var(--or)}
 .opt.in{opacity:1;transform:none}
-.opt:active,.opt.pick{background:var(--or);color:#111;border-color:var(--or)}
-.done{text-align:center;padding:10px 0 4px}
-.done .big{font-size:22px;font-weight:900;margin:10px 0 6px}
-.done p{color:#c9cbd2;font-size:15px;line-height:1.6}
-.row{display:flex;gap:10px;margin-top:18px}
+.opt:active,.opt.pick{background:var(--or);color:var(--ink)}.opt.pick b,.opt:active b{color:var(--ink)}
+.done{text-align:center;padding:6px 0 2px}
+.done .big{font-family:var(--gro);font-weight:700;font-size:40px;letter-spacing:-.03em;line-height:1;margin:8px 0 4px}
+.done .big small{font-family:var(--mono);font-size:10px;letter-spacing:.25em;color:var(--mute);display:block;margin-top:8px}
+.done p{color:#c4c7cf;font-size:15px;line-height:1.7;margin-top:12px}
+.row{display:flex;gap:8px;margin-top:20px}
 /* 結果 */
-#result canvas{display:block;width:100%;max-width:420px;margin:6px auto 0;aspect-ratio:1}
-.rname{text-align:center;font-size:48px;font-weight:900;letter-spacing:4px;text-shadow:3px 3px 0 var(--or),6px 6px 0 var(--bl);opacity:0;transform:scale(.8);transition:opacity .8s .3s,transform .9s .3s cubic-bezier(.2,1.4,.4,1)}
-.rrole{text-align:center;font-size:18px;font-weight:900;margin-top:6px;opacity:0;transition:opacity .8s .8s}
-.rline{text-align:center;font-size:18px;margin:16px 0 4px;font-weight:700;opacity:0;transition:opacity .8s 1.2s}
-.rdesc{font-size:15px;line-height:1.75;color:#c9cbd2;margin-top:12px;opacity:0;transition:opacity .8s 1.6s}
-.chips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px;opacity:0;transition:opacity .8s 1.9s}
-.chips span{border:1px solid #3a3e4a;border-radius:20px;padding:5px 12px;font-size:13px}
-.buddy{margin-top:16px;background:var(--card);border-radius:14px;padding:12px 14px;font-size:14px;color:#c9cbd2;opacity:0;transition:opacity .8s 2.2s}
-.buddy b{color:var(--wh)}
-#result.on .rname,#result.on .rrole,#result.on .rline,#result.on .rdesc,#result.on .chips,#result.on .buddy{opacity:1;transform:none}
-.bars{display:grid;gap:6px;margin-top:16px;opacity:0;transition:opacity .8s 2.4s}
-#result.on .bars{opacity:1}
-.bars div{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--gr)}
-.bars i{display:block;height:8px;border-radius:4px;background:#2a2d36;flex:1;overflow:hidden}
-.bars i u{display:block;height:100%;border-radius:4px}
+#result canvas{display:block;width:100%;max-width:400px;margin:0 auto;aspect-ratio:1}
+.rtag{display:flex;gap:10px;align-items:center;font-family:var(--mono);font-size:11px;letter-spacing:.3em;color:var(--mute)}
+.rtag b{background:var(--blue);color:var(--paper);font-family:var(--cjk);letter-spacing:.15em;padding:2px 10px}
+.rname{font-size:64px;margin-top:14px}
+.rline{font-size:20px;font-weight:700;line-height:1.6;margin-top:20px}
+.rdesc{font-size:15px;line-height:1.8;color:#c4c7cf;margin-top:12px}
+.rv{opacity:0;transform:translateY(30px);transition:opacity 1s var(--ease),transform 1s var(--ease);transition-delay:calc(var(--d,0)*120ms + .3s)}
+#result.on .rv{opacity:1;transform:none}
+.chips{display:flex;flex-wrap:wrap;margin-top:18px}
+.chips span{font-size:12px;font-weight:700;letter-spacing:.1em;border:1px solid currentColor;padding:4px 10px;margin:0 8px 8px 0}
+.buddy{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:baseline;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:14px 0;margin-top:14px;font-size:14px;color:#c4c7cf}
+.buddy .mono{font-size:10px;color:var(--or)}.buddy b{color:var(--paper)}
+.bars{margin-top:22px;display:grid;gap:8px}
+.bars .en{font-family:var(--mono);font-size:10px;letter-spacing:.25em;color:var(--blue2);margin-bottom:4px}
+.bars div:not(.en){display:grid;grid-template-columns:80px 1fr;gap:10px;align-items:center;font-size:12px;color:var(--mute)}
+.bars i{display:block;height:4px;background:var(--ink3);overflow:hidden}
+.bars i u{display:block;height:100%;width:0;transition:width 1.4s var(--ease) 1.2s}
 /* 桌布 */
-#wallImg{display:block;width:62%;margin:0 auto;border-radius:16px;box-shadow:0 10px 40px rgba(0,0,0,.6)}
-.small{font-size:12px;color:var(--gr);text-align:center;margin-top:10px;line-height:1.6}
+#wallImg{display:block;width:58%;margin:0 auto;box-shadow:0 30px 70px rgba(0,0,0,.6),0 0 0 1px var(--line)}
+.small{font-size:13px;color:var(--mute);text-align:center;margin-top:14px;line-height:1.7}
 /* QR 掃描 */
 #qrv{position:fixed;inset:0;z-index:7;background:#000;display:none}
 #qrv.on{display:block}
 #qrv video{width:100%;height:100%;object-fit:cover}
-#qrv .hint{position:absolute;left:20px;right:20px;bottom:calc(env(safe-area-inset-bottom) + 100px);text-align:center;font-weight:900;font-size:17px;text-shadow:0 2px 8px #000}
-#qrv .box{position:absolute;left:50%;top:42%;width:62vw;height:62vw;transform:translate(-50%,-50%);border:4px solid var(--or);border-radius:18px;box-shadow:0 0 0 2000px rgba(0,0,0,.45)}
-#toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 70px);transform:translate(-50%,-20px);z-index:9;background:#000;border:1.5px solid var(--or);border-radius:30px;padding:10px 18px;font-weight:700;font-size:14px;opacity:0;transition:.35s;pointer-events:none;white-space:nowrap}
-#toast.on{opacity:1;transform:translate(-50%,0)}
+#qrv .hint{position:absolute;left:20px;right:20px;bottom:calc(env(safe-area-inset-bottom) + 90px);text-align:center;font-weight:900;font-size:17px;text-shadow:0 2px 8px #000}
+#qrv .hint small{display:block;font-family:var(--mono);font-weight:400;font-size:10px;letter-spacing:.25em;color:var(--or);margin-top:6px}
+#qrv .box{position:absolute;left:50%;top:42%;width:62vw;height:62vw;transform:translate(-50%,-50%);box-shadow:0 0 0 2000px rgba(0,0,0,.5),inset 0 0 0 2px var(--or)}
+#toast{position:fixed;left:16px;right:16px;top:calc(env(safe-area-inset-top) + 64px);transform:translateY(-16px);z-index:9;background:var(--paper);color:var(--ink);padding:12px 16px;font-weight:900;font-size:14px;opacity:0;transition:.4s var(--ease);pointer-events:none;border-left:6px solid var(--or)}
+#toast.on{opacity:1;transform:none}
 #fx{position:fixed;inset:0;z-index:9;pointer-events:none;width:100%;height:100%}
-.demo{margin-top:22px;border:1px dashed #4a4f5c;border-radius:12px;padding:12px;font-size:12px;color:var(--gr)}
-.demo button{background:#20232c;border-radius:8px;padding:6px 8px;margin:3px;font-size:12px}
+.demo{margin-top:26px;border:1px dashed #4a4f5c;padding:12px;font-size:12px;color:var(--mute)}
+.demo button{border:1px solid var(--line);padding:6px 8px;margin:3px;font-size:12px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","mindar-image-three":"https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-three.prod.js"}}
 </script>
 </head><body>
-<canvas id="bg"></canvas>
+<div id="bg"></div>
 <div id="ar"></div>
-<div id="scanUI"><div class="box"><i></i><i></i><i></i><i></i><div class="line"></div></div><div class="hint">把鏡頭對準展板上的方塊</div></div>
-<button id="close" aria-label="關閉">✕</button>
+<div id="scanUI"><div class="box"><i></i><i></i><i></i><i></i><div class="line"></div></div><div class="hint">把鏡頭對準展板上的方塊<small>SCANNING · CUBE TARGET</small></div></div>
+<button id="close" aria-label="關閉">×</button>
 
 <!-- 圖鑑 -->
 <section class="view" id="home">
-  <div class="top"><span>PROJECTION MAPPING</span><b>光影立方</b></div>
-  <h1>方塊圖鑑</h1>
-  <p class="lead">展場裡藏著 <b id="nT">14</b> 塊會發光的方塊。用手機掃描海報和展板上的方塊，把它們收集起來，就能知道<b style="color:var(--or)">你是哪一種方塊</b>。</p>
-  <div class="prog"><div class="ring"><svg width="74" height="74"><circle cx="37" cy="37" r="31" stroke="#2a2d36" stroke-width="8" fill="none"/><circle id="ringArc" cx="37" cy="37" r="31" stroke="#FF9505" stroke-width="8" fill="none" stroke-linecap="round" stroke-dasharray="194.8" stroke-dashoffset="194.8" style="transition:stroke-dashoffset 1s"/></svg><b><span id="nGot">0</span><small>/<span id="nAll">14</span></small></b></div>
-    <div class="cheer" id="cheer"></div></div>
+  <div class="top"><a class="logo"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3 36 12 20 21 4 12Z" fill="#FF9505"/><path d="M4 12 20 21V38L4 29Z" fill="#2660A4"/><path d="M20 21 36 12V29L20 38Z" fill="#F4F2EC"/><path d="M20 3 36 12V29L20 38 4 29V12ZM4 12 20 21 36 12M20 21V38" fill="none" stroke="#0b0c10" stroke-width="1.4"/></svg><span>光影立方<small>治平高中 · 商管群</small></span></a><span class="mono">CUBE INDEX</span></div>
+  <div class="crumb"><b>AR</b> / COLLECTION</div>
+  <h1><span class="gt" data-t="方塊圖鑑">方塊圖鑑</span></h1>
+  <p class="lead">展場裡藏著 <b id="nT">14</b> 塊方塊。用手機掃描海報和展板上的方塊，把它們收集起來，就能知道<b class="o" style="color:var(--or)">你是哪一種方塊</b>。</p>
+  <div class="prog"><div class="num"><span id="nGot">0</span><sup>/<span id="nAll">14</span></sup></div><div class="en">COLLECTED</div>
+    <div class="bar"><i id="pBar"></i></div><div class="cheer" id="cheer"></div></div>
+  <div class="ghead"><b>收集進度</b><span>01 — <span id="nLast">14</span></span></div>
   <div class="grid" id="grid"></div>
   <div class="demo" id="demo" hidden>測試模式（不用相機，直接收集）：<div id="demoBtns"></div><button id="reset">清除進度</button></div>
 </section>
 
 <!-- 結果 -->
 <section class="view" id="result">
-  <div class="top"><span>MY CUBE</span><b>你的方塊人格</b></div>
+  <div class="top"><a class="logo"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3 36 12 20 21 4 12Z" fill="#FF9505"/><path d="M4 12 20 21V38L4 29Z" fill="#2660A4"/><path d="M20 21 36 12V29L20 38Z" fill="#F4F2EC"/><path d="M20 3 36 12V29L20 38 4 29V12ZM4 12 20 21 36 12M20 21V38" fill="none" stroke="#0b0c10" stroke-width="1.4"/></svg><span>光影立方<small>治平高中 · 商管群</small></span></a><span class="mono">MY CUBE</span></div>
   <canvas id="rc" width="840" height="840"></canvas>
-  <div class="rname" id="rName"></div>
-  <div class="rrole" id="rRole"></div>
-  <div class="rline" id="rLine"></div>
-  <div class="rdesc" id="rDesc"></div>
-  <div class="chips" id="rChips"></div>
-  <div class="buddy" id="rBuddy"></div>
-  <div class="bars" id="rBars"></div>
+  <div class="rtag rv"><b id="rRole"></b><span>YOUR CUBE TYPE</span></div>
+  <h1 class="rname rv" style="--d:1"><span class="gt" id="rName"></span></h1>
+  <div class="rline rv" style="--d:2" id="rLine"></div>
+  <div class="rdesc rv" style="--d:3" id="rDesc"></div>
+  <div class="chips rv" style="--d:4" id="rChips"></div>
+  <div class="buddy rv" style="--d:5" id="rBuddy"></div>
+  <div class="bars rv" style="--d:6" id="rBars"></div>
 </section>
 
-<div class="dock" id="dockHome"><button class="btn sec" id="toResult" disabled>🔒 我的方塊</button><button class="btn pri" id="toScan">📷 掃描方塊</button></div>
-<div class="dock" id="dockResult" hidden><button class="btn sec" id="back">← 圖鑑</button><button class="btn sec" id="toWall">🖼 手機桌布</button><button class="btn pri" id="toScreen">📺 連大螢幕</button></div>
+<div class="dock" id="dockHome"><button class="btn sec" id="toResult" disabled>我的方塊</button><button class="btn pri" id="toScan">掃描方塊 <span class="ar">→</span></button></div>
+<div class="dock" id="dockResult" hidden><button class="btn sec" id="back" style="flex:.55"><span class="ar">←</span></button><button class="btn sec" id="toWall">手機桌布</button><button class="btn pri" id="toScreen">連大螢幕 <span class="ar">↗</span></button></div>
 
 <div class="modal" id="mCollect"><div class="sheet" id="sheet"></div></div>
-<div class="modal" id="mWall"><div class="sheet"><img id="wallImg" alt="手機桌布"><div class="small" id="wallHint"></div><div class="row"><a class="btn sec" id="wallDl" download="光影立方_我的方塊.png" style="text-decoration:none;color:var(--wh)">下載</a><button class="btn pri" id="wallOk">好</button></div></div></div>
-<div id="qrv"><video id="qrVideo" playsinline muted></video><div class="box"></div><div class="hint">掃描大螢幕上的 QR Code</div></div>
+<div class="modal" id="mWall"><div class="sheet"><img id="wallImg" alt="手機桌布"><div class="small" id="wallHint"></div><div class="row"><a class="btn sec" id="wallDl" download="光影立方_我的方塊.png" >下載</a><button class="btn pri" id="wallOk">完成</button></div></div></div>
+<div id="qrv"><video id="qrVideo" playsinline muted></video><div class="box"></div><div class="hint">掃描大螢幕上的 QR Code<small>PAIR WITH SCREEN</small></div></div>
 <div id="toast"></div>
 <canvas id="fx"></canvas>
 
 <script type="module">
 import { TARGETS, TYPES, TYPE_ORDER, QUESTIONS, CHEER } from './config.js';
-import { load, save, count, need, scores, resultType, drawType, drawBg, wallpaper, sendToScreen } from './core.js';
+import { load, save, count, need, scores, resultType, drawType, setFlat, wallpaper, sendToScreen } from './core.js';
+setFlat(true);
 const $ = (s) => document.querySelector(s), Q = new URLSearchParams(location.search);
 let S = load();
 const vib = (p) => navigator.vibrate && navigator.vibrate(p);
 function toast(t, ms = 2200) { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove('on'), ms); }
 
 /* ---------- 背景 ---------- */
-const bg = $('#bg'), bx = bg.getContext('2d');
-function sizeBg() { const d = Math.min(devicePixelRatio, 2); bg.width = innerWidth * d; bg.height = innerHeight * d; }
-addEventListener('resize', sizeBg); sizeBg();
 /* 彩帶／光點 */
 const fx = $('#fx'), fxx = fx.getContext('2d'); let parts = [];
-function burst(x, y, n = 70, cols = ['#FF9505', '#FFD27A', '#8DB0E0', '#F3F2ED']) { for (let i = 0; i < n; i++) { const a = Math.random() * Math.PI * 2, v = 3 + Math.random() * 9; parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 3, l: 1, c: cols[i % cols.length], r: 2 + Math.random() * 4, sq: Math.random() < 0.5 }); } }
+function burst(x, y, n = 70, cols = ['#FF9505', '#2660A4', '#F4F2EC', '#4f8fdc']) { for (let i = 0; i < n; i++) { const a = Math.random() * Math.PI * 2, v = 3 + Math.random() * 9; parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 3, l: 1, c: cols[i % cols.length], r: 3 + Math.random() * 5, sq: true }); } }
 let T0 = performance.now();
 function loop(now) {
   const t = (now - T0) / 1000;
-  if (!$('#ar').classList.contains('on')) drawBg(bx, bg.width, bg.height, t);
   const d = Math.min(devicePixelRatio, 2); if (fx.width !== innerWidth * d) { fx.width = innerWidth * d; fx.height = innerHeight * d; }
   fxx.clearRect(0, 0, fx.width, fx.height);
   parts = parts.filter((p) => (p.l -= 0.012) > 0);
@@ -184,7 +231,7 @@ function buildGrid() {
   const g = $('#grid'); g.innerHTML = ''; cells.length = 0;
   TARGETS.forEach((tg, i) => {
     const d = document.createElement('div'); d.className = 'cell'; d.dataset.id = tg.id;
-    d.innerHTML = `<span class="no">${String(i + 1).padStart(2, '0')}</span><canvas width="160" height="160"></canvas><div class="q">?</div><div class="nm"></div>`;
+    d.innerHTML = `<span class="no">${String(i + 1).padStart(2, '0')}</span><canvas width="160" height="160"></canvas><div class="q">LOCKED</div><div class="nm"></div>`;
     g.appendChild(d); cells.push({ d, tg, cv: d.querySelector('canvas') });
   });
   refresh();
@@ -196,14 +243,14 @@ function cellAnim(t) {
 function refresh(newId) {
   const n = count(S), N = TARGETS.length, nd = need();
   $('#nGot').textContent = n; $('#nAll').textContent = N; $('#nT').textContent = N;
-  $('#ringArc').style.strokeDashoffset = 194.8 * (1 - n / N);
+  $('#pBar').style.width = (100 * n / N) + '%'; $('#nGot').textContent = String(n).padStart(2, '0'); $('#nLast').textContent = String(N).padStart(2, '0');
   for (const c of cells) { const got = !!S.got[c.tg.id]; c.d.classList.toggle('got', got); c.d.querySelector('.q').style.display = got ? 'none' : ''; c.d.querySelector('.nm').innerHTML = got ? c.tg.name : `${c.tg.where}`; if (newId === c.tg.id) { c.d.classList.remove('new'); void c.d.offsetWidth; c.d.classList.add('new'); } }
   const ch = $('#cheer');
-  if (n === 0) ch.innerHTML = `還沒收集任何方塊<small>收集 ${nd} 塊就能解鎖你的方塊人格</small>`;
-  else if (n < nd) ch.innerHTML = (n === 1 ? CHEER.first : CHEER.near(nd - n)) + `<small>已收集 ${n} 塊</small>`;
-  else if (n < N) ch.innerHTML = CHEER.more(N - n) + `<small>你的方塊人格已經解鎖</small>`;
-  else ch.innerHTML = CHEER.all + `<small>可以下載金色限定桌布</small>`;
-  const ok = n >= nd, b = $('#toResult'); b.disabled = !ok; b.textContent = ok ? '✨ 我的方塊' : `🔒 還差 ${nd - n} 塊`; b.classList.toggle('glow', ok && !S.seen);
+  if (n === 0) ch.innerHTML = `還沒收集任何方塊<small>COLLECT ${nd} TO UNLOCK</small>`;
+  else if (n < nd) ch.innerHTML = (n === 1 ? CHEER.first : CHEER.near(nd - n)) + `<small>${nd - n} MORE TO UNLOCK</small>`;
+  else if (n < N) ch.innerHTML = CHEER.more(N - n) + `<small>CUBE TYPE UNLOCKED</small>`;
+  else ch.innerHTML = CHEER.all + `<small>COMPLETE · GOLD WALLPAPER</small>`;
+  const ok = n >= nd, b = $('#toResult'); b.disabled = !ok; b.textContent = ok ? '我的方塊' : `還差 ${nd - n} 塊`; b.classList.toggle('ready', ok);
 }
 
 /* ---------- 收集＋問答 ---------- */
@@ -213,8 +260,8 @@ function collect(tg) {
   if (S.got[tg.id]) { toast(`「${tg.name}」已經收集過了`); return; }
   busy = true; vib([30, 40, 60]);
   const q = QUESTIONS[tg.q], sh = $('#sheet');
-  sh.innerHTML = `<span class="newtag">NEW!</span><h2>${tg.name}</h2><div class="where">第 ${TARGETS.indexOf(tg) + 1} 塊・${tg.where}</div>
-    <div class="qq">${q.q}</div><div class="opts">${q.a.map((o, i) => `<button class="opt" data-i="${i}">${o[0]}</button>`).join('')}</div>`;
+  sh.innerHTML = `<div class="tagrow"><span class="newtag">NEW CUBE</span><span class="mono">NO.${String(TARGETS.indexOf(tg) + 1).padStart(2, '0')} / ${String(TARGETS.length).padStart(2, '0')}</span></div><h2>${tg.name}</h2><div class="where">${tg.where}</div>
+    <div class="qq"><small>QUESTION</small>${q.q}</div><div class="opts">${q.a.map((o, i) => `<button class="opt" data-i="${i}"><b>${'ABCD'[i]}</b><span>${o[0]}</span></button>`).join('')}</div>`;
   $('#mCollect').classList.add('on'); burst(innerWidth / 2, innerHeight * 0.45, 50);
   sh.querySelectorAll('.opt').forEach((b, i) => { setTimeout(() => b.classList.add('in'), 250 + i * 110); b.onclick = () => answer(tg, +b.dataset.i, b); });
 }
@@ -227,8 +274,8 @@ function answer(tg, i, b) {
   setTimeout(() => {
     const msg = unlocked ? CHEER.unlock : n >= N ? CHEER.all : n < nd ? CHEER.near(nd - n) : CHEER.more(N - n);
     $('#sheet').innerHTML = `<div class="done"><canvas id="dcv" width="300" height="300" style="width:150px;height:150px"></canvas>
-      <div class="big">收集成功！${n} / ${N}</div><p>這一題，你的光帶有一點<b style="color:${TYPES[ty].color}">「${TYPES[ty].name}」</b>的味道。<br>${msg}</p>
-      <div class="row">${unlocked || n >= N ? '<button class="btn pri" id="dRes">✨ 看我的方塊</button>' : '<button class="btn sec" id="dHome">看圖鑑</button><button class="btn pri" id="dScan">繼續掃描</button>'}</div></div>`;
+      <div class="big">${String(n).padStart(2, '0')} / ${String(N).padStart(2, '0')}<small>COLLECTED</small></div><p>這一題，你的光帶有一點<b style="color:${TYPES[ty].color === '#F3F2ED' ? '#4f8fdc' : TYPES[ty].color}">「${TYPES[ty].name}」</b>的味道。<br>${msg}</p>
+      <div class="row">${unlocked || n >= N ? '<button class="btn pri" id="dRes">看我的方塊 <span class="ar">→</span></button>' : '<button class="btn sec" id="dHome">看圖鑑</button><button class="btn pri" id="dScan">繼續掃描 <span class="ar">→</span></button>'}</div></div>`;
     const dc = $('#dcv').getContext('2d'); let t0 = performance.now(); (function a() { if (!$('#dcv')) return; dc.clearRect(0, 0, 300, 300); drawType(dc, ty, (performance.now() - t0) / 1000, 150, 150, 110); requestAnimationFrame(a); })();
     burst(innerWidth / 2, innerHeight * 0.55, unlocked ? 160 : 70); if (unlocked) vib([60, 60, 120, 60, 200]);
     const close = () => { $('#mCollect').classList.remove('on'); busy = false; refresh(tg.id); };
@@ -265,7 +312,7 @@ async function startAR() {
         if (A.t > 1.1 && !A.done) { A.done = true; collect(A.tg); setTimeout(() => (A.done = false), 4000); } }
       renderer.render(scene, camera); });
   } catch (e) { console.error(e); toast('相機開不起來：' + (e.name || e.message), 4000); stopAR(); }
-  $('#toScan').disabled = false; $('#toScan').textContent = '📷 掃描方塊';
+  $('#toScan').disabled = false; $('#toScan').innerHTML = '掃描方塊 <span class="ar">→</span>';
 }
 function arEffect(THREE, root) {
   const G = new THREE.Group(); root.add(G); G.visible = false;
@@ -293,26 +340,26 @@ function show(v) {
 function showResult() {
   RT = resultType(S); if (!RT) return; S.seen = 1; save(S);
   const T = TYPES[RT], sc = scores(S), mx = Math.max(...Object.values(sc), 1);
-  $('#rName').textContent = T.name; $('#rRole').textContent = '・' + T.role + '・'; $('#rRole').style.color = T.color === '#F3F2ED' ? '#8DB0E0' : T.color;
+  $('#rName').textContent = T.name; $('#rName').dataset.t = T.name; $('#rRole').textContent = T.role;
   $('#rLine').textContent = '「' + T.line + '」'; $('#rDesc').textContent = T.desc;
-  $('#rChips').innerHTML = T.traits.map((x) => `<span>${x}</span>`).join('');
-  $('#rBuddy').innerHTML = `最合拍的夥伴：<b>${TYPES[T.buddy].name}・${TYPES[T.buddy].role}</b>　一起看主光雕吧！`;
-  $('#rBars').innerHTML = TYPE_ORDER.map((k) => `<div><span style="width:72px">${TYPES[k].name}</span><i><u style="width:${(sc[k] / mx) * 100}%;background:${TYPES[k].color}"></u></i></div>`).join('');
-  $('#result').classList.remove('on'); show(null); setTimeout(() => { show('result'); $('#result').scrollTop = 0; burst(innerWidth / 2, innerHeight * 0.3, 140, [T.color, T.color2, '#FFFFFF']); vib([40, 40, 80]); }, 60);
+  $('#rChips').innerHTML = T.traits.map((x) => `<span>${x}</span>`).join(''); $('#rChips').style.color = T.color === '#F3F2ED' ? '#F4F2EC' : T.color;
+  $('#rBuddy').innerHTML = `<span class="mono">BUDDY</span><span>最合拍的夥伴是 <b>${TYPES[T.buddy].name}</b>（${TYPES[T.buddy].role}），一起看主光雕吧。</span>`;
+  $('#rBars').innerHTML = '<div class="en">YOUR LIGHT MIX</div>' + TYPE_ORDER.map((k) => `<div><span>${TYPES[k].name}</span><i><u data-w="${(sc[k] / mx) * 100}%" style="background:${TYPES[k].color}"></u></i></div>`).join('');
+  $('#result').classList.remove('on'); show(null); setTimeout(() => { show('result'); $('#result').scrollTop = 0; $('#rBars').querySelectorAll('u').forEach((u) => (u.style.width = u.dataset.w)); const g = $('#rName'); setTimeout(() => { g.classList.remove('glitch'); void g.offsetWidth; g.classList.add('glitch'); }, 700); burst(innerWidth / 2, innerHeight * 0.3, 140, [T.color, T.color2, '#FFFFFF']); vib([40, 40, 80]); }, 60);
 }
 
 /* ---------- 桌布 ---------- */
 async function showWall() {
   const url = await wallpaper(S, RT); $('#wallImg').src = url; $('#wallDl').href = url;
   const ios = /iPhone|iPad/.test(navigator.userAgent);
-  $('#wallHint').innerHTML = (ios ? '長按圖片 →「加入照片」，再到 設定 › 背景圖片 換上。' : '按「下載」存到手機，再到 設定 › 桌布 換上。') + (count(S) >= TARGETS.length ? '<br>★ 全部收集的金框限定版 ★' : `<br>收集全部 ${TARGETS.length} 塊，可以換成金框限定版。`);
+  $('#wallHint').innerHTML = (ios ? '長按圖片 →「加入照片」，再到 設定 › 背景圖片 換上。' : '按「下載」存到手機，再到 設定 › 桌布 換上。') + (count(S) >= TARGETS.length ? '<br>全部收集的金框限定版' : `<br>收集全部 ${TARGETS.length} 塊，可以換成金框限定版。`);
   $('#mWall').classList.add('on');
 }
 
 /* ---------- 連大螢幕 ---------- */
 async function pair(code) {
   if (!resultType(S)) { toast(`還要再收集 ${need() - count(S)} 塊才能上大螢幕`, 3000); return; }
-  try { await sendToScreen(code, S); vib([50, 50, 150]); toast('✨ 已傳到大螢幕，抬頭看！', 4000); burst(innerWidth / 2, innerHeight * 0.4, 120); }
+  try { await sendToScreen(code, S); vib([50, 50, 150]); toast('已傳到大螢幕，抬頭看！', 4000); burst(innerWidth / 2, innerHeight * 0.4, 120); }
   catch (e) { toast('傳送失敗，請再掃一次大螢幕', 3500); }
 }
 let qrStream = null, qrLoop = 0;
@@ -343,6 +390,7 @@ $('#toScreen').onclick = scanQR;
 if (Q.has('demo')) { $('#demo').hidden = false; $('#demoBtns').innerHTML = TARGETS.map((t) => `<button data-id="${t.id}">${t.name}</button>`).join(''); $('#demoBtns').onclick = (e) => { const id = e.target.dataset.id; if (id) collect(TARGETS.find((t) => t.id === id)); }; $('#reset').onclick = () => { localStorage.removeItem('lightcube_v2'); S = load(); refresh(); }; }
 
 buildGrid(); show('home');
+setInterval(() => document.querySelectorAll('.view.on .gt').forEach((g) => { g.classList.remove('glitch'); void g.offsetWidth; g.classList.add('glitch'); }), 4200);
 const pc = Q.get('pair'); if (pc) { history.replaceState(null, '', location.pathname + (Q.has('demo') ? '?demo' : '')); if (resultType(S)) { showResult(); pair(pc); } else toast(count(S) ? `還要再收集 ${need() - count(S)} 塊才能上大螢幕` : '先去展場收集方塊吧！如果你已經收集過，請用原本那個瀏覽器開啟', 5000); }
 </script>
 </body></html>
