@@ -199,7 +199,7 @@ h1{font-size:58px}
 <canvas id="fx"></canvas>
 
 <script type="module">
-import { TARGETS, TYPES, TYPE_ORDER, QUESTIONS, CHEER } from './config.js';
+import { TARGETS, TYPES, TYPE_ORDER, QUESTIONS, CHEER, MIND_IMAGES } from './config.js';
 import { load, save, count, need, scores, resultType, drawType, setFlat, wallpaper, sendToScreen } from './core.js';
 setFlat(true);
 const $ = (s) => document.querySelector(s), Q = new URLSearchParams(location.search);
@@ -295,12 +295,12 @@ async function startAR() {
   try {
     const THREE = await import('three'); const { MindARThree } = await import('mindar-image-three');
     $('#ar').classList.add('on'); $('#ar').innerHTML = '';
-    mindar = new MindARThree({ container: $('#ar'), imageTargetSrc: Q.get('mind') || '../targets.mind', uiLoading: 'no', uiScanning: 'no', uiError: 'no', filterMinCF: 0.001, filterBeta: 50, warmupTolerance: 3, missTolerance: 8 });
+    mindar = new MindARThree({ container: $('#ar'), imageTargetSrc: Q.get('mind') || './targets.mind', uiLoading: 'no', uiScanning: 'no', uiError: 'no', filterMinCF: 0.001, filterBeta: 50, warmupTolerance: 3, missTolerance: 8 });
     const { renderer, scene, camera } = mindar; renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-    const maxIdx = Math.max(...mt.map((t) => t.mind)); const anchors = [];
+    const ix = (t) => [].concat(t.mind); const maxIdx = Math.max(...mt.flatMap(ix)); const anchors = [];
     for (let k = 0; k <= maxIdx; k++) {
-      const tg = mt.find((t) => t.mind === k); const an = mindar.addAnchor(k); if (!tg) continue;
-      const G = arEffect(THREE, an.group); const A = { tg, G, found: false, t: 0, done: false }; anchors.push(A);
+      const tg = mt.find((t) => ix(t).includes(k)); const an = mindar.addAnchor(k); if (!tg) continue;
+      const G = popFX(THREE, an.group, MIND_IMAGES[k], tg); const A = { tg, G, found: false, t: 0, done: false }; anchors.push(A);
       an.onTargetFound = () => { A.found = true; A.t = 0; $('#scanUI').classList.add('found'); vib(30); };
       an.onTargetLost = () => { A.found = false; if (!anchors.some((x) => x.found)) $('#scanUI').classList.remove('found'); };
     }
@@ -309,10 +309,68 @@ async function startAR() {
     const clock = new THREE.Clock();
     renderer.setAnimationLoop(() => { const dt = Math.min(clock.getDelta(), 0.05);
       for (const A of anchors) { if (!A.found) { A.G.visible = false; continue; } A.G.visible = true; A.t += dt; A.G.userData.tick(A.t);
-        if (A.t > 1.1 && !A.done) { A.done = true; collect(A.tg); setTimeout(() => (A.done = false), 4000); } }
+        if (A.t > 2.2 && !A.done) { A.done = true; collect(A.tg); setTimeout(() => (A.done = false), 4000); } }
       renderer.render(scene, camera); });
   } catch (e) { console.error(e); toast('相機開不起來：' + (e.message || e.name), 6000); stopAR(); }
   $('#toScan').disabled = false; $('#toScan').innerHTML = '掃描方塊 <span class="ar">→</span>';
+}
+/* 自動浮出效果：板子上的插圖（fx/<名字>/ 去背圖層）從板面浮起來＋橘藍錯位＋3D 小方塊＋名牌 */
+function popFX(THREE, root, name, tg) {
+  const G = new THREE.Group(); root.add(G); G.visible = false;
+  const st = { ready: false, cover: null, L: [], ghosts: [], cubes: [], tag: null, asp: 1, top: null };
+  let asked = false;
+  G.userData.tick = (t) => { if (!asked) { asked = true; load(); } if (!st.ready) return; if (st.t0 == null || t < st.last) st.t0 = st.t0 == null ? t : 0; st.last = t; tickFX(st, t - st.t0); };   // 第一次掃到才載入圖層
+  const tl = new THREE.TextureLoader(), base = './fx/' + name + '/';
+  const tex = (f) => new Promise((ok) => tl.load(base + f, (x) => { x.colorSpace = THREE.SRGBColorSpace; x.anisotropy = 4; ok(x); }, undefined, () => ok(null)));
+  const load = () => fetch(base + 'fx.json').then((r) => r.json()).then(async (J) => {
+    const asp = J.H / J.W; st.asp = asp;
+    const cov = await tex('cover.jpg');
+    if (cov) { st.cover = new THREE.Mesh(new THREE.PlaneGeometry(1, asp), new THREE.MeshBasicMaterial({ map: cov, transparent: true, opacity: 0, depthWrite: false })); st.cover.position.z = 0.002; st.cover.renderOrder = 1; G.add(st.cover); }
+    const txs = await Promise.all(J.layers.map((l) => tex(l.f)));
+    J.layers.forEach((l, j) => { const x = txs[j]; if (!x) return;
+      const w = l.w / J.W, h = l.h / J.W, cx = (l.x + l.w / 2) / J.W - 0.5, cy = -((l.y + l.h / 2) / J.W - asp / 2);
+      const geo = new THREE.PlaneGeometry(w, h);
+      const sh = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: x, color: 0x000000, transparent: true, opacity: 0, depthWrite: false })); sh.position.set(cx, cy, 0.003); sh.renderOrder = 2; G.add(sh);
+      const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: x, transparent: true, depthWrite: false })); m.renderOrder = 10 + (l.r || 0); G.add(m);
+      const zt = l.r ? 0.2 - 0.03 * (l.r - 1) : 0.05;
+      st.L.push({ m, sh, cx, cy, zt, d: 0.1 + 0.09 * j, ph: j * 1.7 });
+      if (l.r === 1) { st.top = st.L[st.L.length - 1];
+        for (const c of [0xFF9505, 0x2660A4]) { const g = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: x, color: c, transparent: true, opacity: 0, depthWrite: false })); g.renderOrder = 9; G.add(g); st.ghosts.push(g); } } });
+    // 3D 小方塊
+    const cols = [0xFF9505, 0x2660A4, 0xF4F2EC, 0x14161c];
+    for (let i = 0; i < 9; i++) { const s = 0.035 + (i % 3) * 0.018; const b = new THREE.Mesh(new THREE.BoxGeometry(s, s, s), new THREE.MeshBasicMaterial({ color: cols[i % 4] }));
+      b.add(new THREE.LineSegments(new THREE.EdgesGeometry(b.geometry), new THREE.LineBasicMaterial({ color: 0x0b0c10 })));
+      b.userData = { a: (i / 9) * Math.PI * 2, r: 0.38 + (i % 3) * 0.07, sp: 0.4 + (i % 4) * 0.15, h: 0.06 + (i % 3) * 0.05 }; G.add(b); st.cubes.push(b); }
+    // 名牌（同官網：墨黑底、橘色編號、等寬英文）
+    const c = document.createElement('canvas'); c.width = 1024; c.height = 220; const X = c.getContext('2d');
+    await document.fonts.ready; const no = String(TARGETS.indexOf(tg) + 1).padStart(2, '0');
+    X.fillStyle = 'rgba(11,12,16,.92)'; X.beginPath(); X.moveTo(0, 0); X.lineTo(1024, 0); X.lineTo(1024, 190); X.lineTo(994, 220); X.lineTo(0, 220); X.fill();
+    X.fillStyle = '#FF9505'; X.fillRect(0, 0, 10, 220);
+    X.font = '700 34px "Space Mono",Consolas,monospace'; X.fillStyle = '#FF9505'; X.fillText(`NO.${no} / ${String(TARGETS.length).padStart(2, '0')}`, 44, 66);
+    X.fillStyle = '#8c919c'; X.textAlign = 'right'; X.fillText('LIGHT CUBE', 990, 66); X.textAlign = 'left';
+    X.font = '900 84px "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif'; X.fillStyle = '#F4F2EC'; X.fillText(tg.name.replace('・', ' '), 40, 172);
+    const tt = new THREE.CanvasTexture(c); tt.colorSpace = THREE.SRGBColorSpace;
+    st.tag = new THREE.Mesh(new THREE.PlaneGeometry(0.78, 0.78 * 220 / 1024), new THREE.MeshBasicMaterial({ map: tt, transparent: true, opacity: 0, depthWrite: false })); st.tag.renderOrder = 30; G.add(st.tag);
+    st.ready = true;
+  }).catch((e) => console.warn('fx', name, e));
+  return G;
+}
+function tickFX(st, t) {
+  const E = (k) => { k = Math.min(1, Math.max(0, k)); return 1 + 2.2 * Math.pow(k - 1, 3) + 1.2 * Math.pow(k - 1, 2); };   // 微微回彈
+  if (st.cover) st.cover.material.opacity = Math.min(1, t / 0.35);
+  for (const L of st.L) { const k = E((t - L.d) / 0.7), z = L.zt * k + Math.sin(t * 1.6 + L.ph) * 0.006 * k;
+    L.m.position.set(L.cx, L.cy + z * 0.15, 0.004 + z); L.m.rotation.z = Math.sin(t * 0.9 + L.ph) * 0.015 * k;
+    L.sh.position.set(L.cx + z * 0.12, L.cy - z * 0.12, 0.003); L.sh.material.opacity = 0.28 * Math.min(1, k); }
+  // 錯位故障：大約每 1.8 秒閃一次
+  const gp = (t % 1.8), on = t > 0.9 && gp < 0.16, T = st.top;
+  st.ghosts.forEach((g, i) => { if (!T) return; g.position.copy(T.m.position); g.rotation.z = T.m.rotation.z; g.position.z -= 0.002;
+    g.position.x += on ? (i ? 0.022 : -0.026) * (gp < 0.08 ? 1 : -0.6) : (i ? 0.006 : -0.007); g.position.y += i ? -0.004 : 0.004;
+    g.material.opacity = t > 0.6 ? (on ? 0.85 : 0.5) : 0; });
+  if (T && on) T.m.position.x += (gp < 0.08 ? -0.01 : 0.008);
+  const half = st.asp / 2;
+  st.cubes.forEach((b) => { const u = b.userData, k = E((t - 0.5) / 0.9), a = u.a + t * u.sp;
+    b.position.set(Math.cos(a) * u.r * k, Math.sin(a) * Math.min(u.r, half) * 0.9 * k, (u.h + 0.06 * Math.sin(t * 2 + u.a)) * k); b.rotation.set(t * u.sp, t * 1.1 + u.a, 0); b.scale.setScalar(Math.max(0.001, k)); });
+  if (st.tag) { const k = E((t - 0.7) / 0.6); st.tag.material.opacity = Math.min(1, Math.max(0, (t - 0.7) / 0.3)); st.tag.position.set(-0.1 + 0.1 * k, -half - 0.04, 0.08); }
 }
 function arEffect(THREE, root) {
   const G = new THREE.Group(); root.add(G); G.visible = false;
