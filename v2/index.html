@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0D0E12">
+<title>光影立方｜方塊圖鑑</title>
+<style>
+:root{--bg:#0D0E12;--or:#FF9505;--bl:#2660A4;--lb:#8DB0E0;--wh:#F3F2ED;--gr:#9AA0AA;--card:#171920}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{height:100%;background:var(--bg);color:var(--wh);font-family:"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+#bg{position:fixed;inset:0;width:100%;height:100%;z-index:0}
+.view{position:fixed;inset:0;z-index:2;overflow-y:auto;padding:calc(env(safe-area-inset-top) + 18px) 18px calc(env(safe-area-inset-bottom) + 110px);opacity:0;pointer-events:none;transform:translateY(16px);transition:opacity .45s,transform .45s}
+.view.on{opacity:1;pointer-events:auto;transform:none}
+.top{display:flex;justify-content:space-between;align-items:center;font-size:12px;letter-spacing:3px;color:var(--or);border-bottom:2px solid rgba(255,149,5,.6);padding-bottom:10px}
+.top b{color:var(--wh);font-size:16px;letter-spacing:2px}
+h1{font-size:40px;font-weight:900;margin:22px 0 4px;letter-spacing:2px;text-shadow:3px 3px 0 var(--or),6px 6px 0 var(--bl)}
+.lead{color:#c9cbd2;font-size:15px;line-height:1.6}
+/* 進度 */
+.prog{display:flex;gap:16px;align-items:center;margin:20px 0 18px;background:var(--card);border:1px solid #2a2d36;border-radius:16px;padding:14px 16px}
+.ring{width:74px;height:74px;flex:none;position:relative}
+.ring svg{transform:rotate(-90deg)}
+.ring b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:900}
+.ring b small{font-size:12px;color:var(--gr);margin-left:2px}
+.cheer{font-size:15px;line-height:1.55;font-weight:700}
+.cheer small{display:block;color:var(--gr);font-weight:400;font-size:12px;margin-top:4px}
+/* 圖鑑 */
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.cell{aspect-ratio:3/4;background:var(--card);border:1px solid #2a2d36;border-radius:12px;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;padding:8px;transition:transform .3s}
+.cell .no{position:absolute;left:8px;top:6px;font-size:11px;color:var(--gr);font-family:Consolas,monospace}
+.cell canvas{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);width:78%;height:auto}
+.cell .q{position:absolute;left:0;right:0;top:34%;text-align:center;font-size:34px;font-weight:900;color:#2c2f39}
+.cell .nm{font-size:11px;line-height:1.3;color:var(--gr);position:relative}
+.cell.got{border-color:rgba(255,149,5,.7);box-shadow:0 0 18px rgba(255,149,5,.18)}
+.cell.got .nm{color:var(--wh);font-weight:700}
+.cell.new{animation:pop .9s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pop{0%{transform:scale(.6) rotateY(90deg)}100%{transform:none}}
+/* 下方按鈕 */
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;gap:10px;padding:12px 16px calc(env(safe-area-inset-bottom) + 14px);background:linear-gradient(transparent,rgba(13,14,18,.92) 30%)}
+.btn{flex:1;height:56px;border-radius:14px;font-size:17px;font-weight:900;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn.pri{background:var(--or);color:#111;box-shadow:0 6px 24px rgba(255,149,5,.35)}
+.btn.sec{background:#20232c;border:1px solid #363a46}
+.btn[disabled]{opacity:.45}
+.btn.glow{animation:glow 1.6s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 0 34px rgba(255,149,5,.75)}}
+/* AR */
+#ar{position:fixed;inset:0;z-index:1;display:none}
+#ar.on{display:block}
+#scanUI{position:fixed;inset:0;z-index:4;pointer-events:none;display:none}
+#scanUI.on{display:block}
+#scanUI .box{position:absolute;left:50%;top:44%;width:68vw;height:68vw;max-width:340px;max-height:340px;transform:translate(-50%,-50%)}
+#scanUI .box i{position:absolute;width:34px;height:34px;border:4px solid var(--or)}
+#scanUI .box i:nth-child(1){left:0;top:0;border-right:0;border-bottom:0}#scanUI .box i:nth-child(2){right:0;top:0;border-left:0;border-bottom:0}
+#scanUI .box i:nth-child(3){left:0;bottom:0;border-right:0;border-top:0}#scanUI .box i:nth-child(4){right:0;bottom:0;border-left:0;border-top:0}
+#scanUI .line{position:absolute;left:6%;right:6%;height:3px;background:var(--or);box-shadow:0 0 14px var(--or);animation:sl 2s ease-in-out infinite}
+@keyframes sl{0%,100%{top:8%}50%{top:90%}}
+#scanUI .hint{position:absolute;left:20px;right:20px;top:calc(44% + min(34vw,170px) + 24px);text-align:center;font-size:16px;font-weight:700;text-shadow:0 2px 8px #000}
+#scanUI.found .box,#scanUI.found .hint{opacity:0;transition:opacity .3s}
+#close{position:fixed;z-index:6;right:16px;top:calc(env(safe-area-inset-top) + 14px);width:44px;height:44px;border-radius:50%;background:rgba(0,0,0,.6);font-size:22px;display:none}
+#close.on{display:block}
+/* 收集視窗 */
+.modal{position:fixed;inset:0;z-index:8;display:flex;align-items:flex-end;justify-content:center;background:rgba(5,6,9,.55);opacity:0;pointer-events:none;transition:opacity .35s}
+.modal.on{opacity:1;pointer-events:auto}
+.sheet{width:100%;max-width:520px;background:#14161c;border-top:3px solid var(--or);border-radius:22px 22px 0 0;padding:22px 20px calc(env(safe-area-inset-bottom) + 22px);transform:translateY(40px);transition:transform .45s cubic-bezier(.2,1.2,.4,1)}
+.modal.on .sheet{transform:none}
+.newtag{display:inline-block;background:var(--or);color:#111;font-weight:900;font-size:13px;padding:3px 10px;border-radius:20px;letter-spacing:2px}
+.sheet h2{font-size:26px;margin:10px 0 2px}
+.sheet .where{color:var(--gr);font-size:13px}
+.qq{font-size:19px;font-weight:900;line-height:1.5;margin:18px 0 12px}
+.opts{display:grid;gap:10px}
+.opt{text-align:left;background:#1d2028;border:1px solid #343844;border-radius:14px;padding:15px 16px;font-size:16px;font-weight:700;opacity:0;transform:translateX(-14px);transition:opacity .35s,transform .35s,background .2s,border-color .2s}
+.opt.in{opacity:1;transform:none}
+.opt:active,.opt.pick{background:var(--or);color:#111;border-color:var(--or)}
+.done{text-align:center;padding:10px 0 4px}
+.done .big{font-size:22px;font-weight:900;margin:10px 0 6px}
+.done p{color:#c9cbd2;font-size:15px;line-height:1.6}
+.row{display:flex;gap:10px;margin-top:18px}
+/* 結果 */
+#result canvas{display:block;width:100%;max-width:420px;margin:6px auto 0;aspect-ratio:1}
+.rname{text-align:center;font-size:48px;font-weight:900;letter-spacing:4px;text-shadow:3px 3px 0 var(--or),6px 6px 0 var(--bl);opacity:0;transform:scale(.8);transition:opacity .8s .3s,transform .9s .3s cubic-bezier(.2,1.4,.4,1)}
+.rrole{text-align:center;font-size:18px;font-weight:900;margin-top:6px;opacity:0;transition:opacity .8s .8s}
+.rline{text-align:center;font-size:18px;margin:16px 0 4px;font-weight:700;opacity:0;transition:opacity .8s 1.2s}
+.rdesc{font-size:15px;line-height:1.75;color:#c9cbd2;margin-top:12px;opacity:0;transition:opacity .8s 1.6s}
+.chips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px;opacity:0;transition:opacity .8s 1.9s}
+.chips span{border:1px solid #3a3e4a;border-radius:20px;padding:5px 12px;font-size:13px}
+.buddy{margin-top:16px;background:var(--card);border-radius:14px;padding:12px 14px;font-size:14px;color:#c9cbd2;opacity:0;transition:opacity .8s 2.2s}
+.buddy b{color:var(--wh)}
+#result.on .rname,#result.on .rrole,#result.on .rline,#result.on .rdesc,#result.on .chips,#result.on .buddy{opacity:1;transform:none}
+.bars{display:grid;gap:6px;margin-top:16px;opacity:0;transition:opacity .8s 2.4s}
+#result.on .bars{opacity:1}
+.bars div{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--gr)}
+.bars i{display:block;height:8px;border-radius:4px;background:#2a2d36;flex:1;overflow:hidden}
+.bars i u{display:block;height:100%;border-radius:4px}
+/* 桌布 */
+#wallImg{display:block;width:62%;margin:0 auto;border-radius:16px;box-shadow:0 10px 40px rgba(0,0,0,.6)}
+.small{font-size:12px;color:var(--gr);text-align:center;margin-top:10px;line-height:1.6}
+/* QR 掃描 */
+#qrv{position:fixed;inset:0;z-index:7;background:#000;display:none}
+#qrv.on{display:block}
+#qrv video{width:100%;height:100%;object-fit:cover}
+#qrv .hint{position:absolute;left:20px;right:20px;bottom:calc(env(safe-area-inset-bottom) + 100px);text-align:center;font-weight:900;font-size:17px;text-shadow:0 2px 8px #000}
+#qrv .box{position:absolute;left:50%;top:42%;width:62vw;height:62vw;transform:translate(-50%,-50%);border:4px solid var(--or);border-radius:18px;box-shadow:0 0 0 2000px rgba(0,0,0,.45)}
+#toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 70px);transform:translate(-50%,-20px);z-index:9;background:#000;border:1.5px solid var(--or);border-radius:30px;padding:10px 18px;font-weight:700;font-size:14px;opacity:0;transition:.35s;pointer-events:none;white-space:nowrap}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+#fx{position:fixed;inset:0;z-index:9;pointer-events:none;width:100%;height:100%}
+.demo{margin-top:22px;border:1px dashed #4a4f5c;border-radius:12px;padding:12px;font-size:12px;color:var(--gr)}
+.demo button{background:#20232c;border-radius:8px;padding:6px 8px;margin:3px;font-size:12px}
+</style>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","mindar-image-three":"https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-three.prod.js"}}
+</script>
+</head><body>
+<canvas id="bg"></canvas>
+<div id="ar"></div>
+<div id="scanUI"><div class="box"><i></i><i></i><i></i><i></i><div class="line"></div></div><div class="hint">把鏡頭對準展板上的方塊</div></div>
+<button id="close" aria-label="關閉">✕</button>
+
+<!-- 圖鑑 -->
+<section class="view" id="home">
+  <div class="top"><span>PROJECTION MAPPING</span><b>光影立方</b></div>
+  <h1>方塊圖鑑</h1>
+  <p class="lead">展場裡藏著 <b id="nT">14</b> 塊會發光的方塊。用手機掃描海報和展板上的方塊，把它們收集起來，就能知道<b style="color:var(--or)">你是哪一種方塊</b>。</p>
+  <div class="prog"><div class="ring"><svg width="74" height="74"><circle cx="37" cy="37" r="31" stroke="#2a2d36" stroke-width="8" fill="none"/><circle id="ringArc" cx="37" cy="37" r="31" stroke="#FF9505" stroke-width="8" fill="none" stroke-linecap="round" stroke-dasharray="194.8" stroke-dashoffset="194.8" style="transition:stroke-dashoffset 1s"/></svg><b><span id="nGot">0</span><small>/<span id="nAll">14</span></small></b></div>
+    <div class="cheer" id="cheer"></div></div>
+  <div class="grid" id="grid"></div>
+  <div class="demo" id="demo" hidden>測試模式（不用相機，直接收集）：<div id="demoBtns"></div><button id="reset">清除進度</button></div>
+</section>
+
+<!-- 結果 -->
+<section class="view" id="result">
+  <div class="top"><span>MY CUBE</span><b>你的方塊人格</b></div>
+  <canvas id="rc" width="840" height="840"></canvas>
+  <div class="rname" id="rName"></div>
+  <div class="rrole" id="rRole"></div>
+  <div class="rline" id="rLine"></div>
+  <div class="rdesc" id="rDesc"></div>
+  <div class="chips" id="rChips"></div>
+  <div class="buddy" id="rBuddy"></div>
+  <div class="bars" id="rBars"></div>
+</section>
+
+<div class="dock" id="dockHome"><button class="btn sec" id="toResult" disabled>🔒 我的方塊</button><button class="btn pri" id="toScan">📷 掃描方塊</button></div>
+<div class="dock" id="dockResult" hidden><button class="btn sec" id="back">← 圖鑑</button><button class="btn sec" id="toWall">🖼 手機桌布</button><button class="btn pri" id="toScreen">📺 連大螢幕</button></div>
+
+<div class="modal" id="mCollect"><div class="sheet" id="sheet"></div></div>
+<div class="modal" id="mWall"><div class="sheet"><img id="wallImg" alt="手機桌布"><div class="small" id="wallHint"></div><div class="row"><a class="btn sec" id="wallDl" download="光影立方_我的方塊.png" style="text-decoration:none;color:var(--wh)">下載</a><button class="btn pri" id="wallOk">好</button></div></div></div>
+<div id="qrv"><video id="qrVideo" playsinline muted></video><div class="box"></div><div class="hint">掃描大螢幕上的 QR Code</div></div>
+<div id="toast"></div>
+<canvas id="fx"></canvas>
+
+<script type="module">
+import { TARGETS, TYPES, TYPE_ORDER, QUESTIONS, CHEER } from './config.js';
+import { load, save, count, need, scores, resultType, drawType, drawBg, wallpaper, sendToScreen } from './core.js';
+const $ = (s) => document.querySelector(s), Q = new URLSearchParams(location.search);
+let S = load();
+const vib = (p) => navigator.vibrate && navigator.vibrate(p);
+function toast(t, ms = 2200) { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove('on'), ms); }
+
+/* ---------- 背景 ---------- */
+const bg = $('#bg'), bx = bg.getContext('2d');
+function sizeBg() { const d = Math.min(devicePixelRatio, 2); bg.width = innerWidth * d; bg.height = innerHeight * d; }
+addEventListener('resize', sizeBg); sizeBg();
+/* 彩帶／光點 */
+const fx = $('#fx'), fxx = fx.getContext('2d'); let parts = [];
+function burst(x, y, n = 70, cols = ['#FF9505', '#FFD27A', '#8DB0E0', '#F3F2ED']) { for (let i = 0; i < n; i++) { const a = Math.random() * Math.PI * 2, v = 3 + Math.random() * 9; parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 3, l: 1, c: cols[i % cols.length], r: 2 + Math.random() * 4, sq: Math.random() < 0.5 }); } }
+let T0 = performance.now();
+function loop(now) {
+  const t = (now - T0) / 1000;
+  if (!$('#ar').classList.contains('on')) drawBg(bx, bg.width, bg.height, t);
+  const d = Math.min(devicePixelRatio, 2); if (fx.width !== innerWidth * d) { fx.width = innerWidth * d; fx.height = innerHeight * d; }
+  fxx.clearRect(0, 0, fx.width, fx.height);
+  parts = parts.filter((p) => (p.l -= 0.012) > 0);
+  for (const p of parts) { p.x += p.vx; p.y += p.vy; p.vy += 0.22; p.vx *= 0.985; fxx.globalAlpha = p.l; fxx.fillStyle = p.c; if (p.sq) fxx.fillRect(p.x * d, p.y * d, p.r * d, p.r * d); else { fxx.beginPath(); fxx.arc(p.x * d, p.y * d, p.r * d / 2, 0, 7); fxx.fill(); } }
+  fxx.globalAlpha = 1;
+  if (resultOn && RT) { const c = $('#rc'), x = c.getContext('2d'); x.clearRect(0, 0, c.width, c.height); drawType(x, RT, t, c.width / 2, c.height / 2, c.width * 0.36); }
+  cellAnim(t);
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+/* ---------- 圖鑑 ---------- */
+const cells = [];
+function buildGrid() {
+  const g = $('#grid'); g.innerHTML = ''; cells.length = 0;
+  TARGETS.forEach((tg, i) => {
+    const d = document.createElement('div'); d.className = 'cell'; d.dataset.id = tg.id;
+    d.innerHTML = `<span class="no">${String(i + 1).padStart(2, '0')}</span><canvas width="160" height="160"></canvas><div class="q">?</div><div class="nm"></div>`;
+    g.appendChild(d); cells.push({ d, tg, cv: d.querySelector('canvas') });
+  });
+  refresh();
+}
+function cellType(tg) { const g = S.got[tg.id]; if (!g) return null; const o = QUESTIONS[tg.q].a[g.a]; return o ? o[1] : 'spark'; }
+function cellAnim(t) {
+  for (const c of cells) { const ty = cellType(c.tg), x = c.cv.getContext('2d'); x.clearRect(0, 0, 160, 160); if (ty) drawType(x, ty, t + c.tg.q, 80, 80, 58); }
+}
+function refresh(newId) {
+  const n = count(S), N = TARGETS.length, nd = need();
+  $('#nGot').textContent = n; $('#nAll').textContent = N; $('#nT').textContent = N;
+  $('#ringArc').style.strokeDashoffset = 194.8 * (1 - n / N);
+  for (const c of cells) { const got = !!S.got[c.tg.id]; c.d.classList.toggle('got', got); c.d.querySelector('.q').style.display = got ? 'none' : ''; c.d.querySelector('.nm').innerHTML = got ? c.tg.name : `${c.tg.where}`; if (newId === c.tg.id) { c.d.classList.remove('new'); void c.d.offsetWidth; c.d.classList.add('new'); } }
+  const ch = $('#cheer');
+  if (n === 0) ch.innerHTML = `還沒收集任何方塊<small>收集 ${nd} 塊就能解鎖你的方塊人格</small>`;
+  else if (n < nd) ch.innerHTML = (n === 1 ? CHEER.first : CHEER.near(nd - n)) + `<small>已收集 ${n} 塊</small>`;
+  else if (n < N) ch.innerHTML = CHEER.more(N - n) + `<small>你的方塊人格已經解鎖</small>`;
+  else ch.innerHTML = CHEER.all + `<small>可以下載金色限定桌布</small>`;
+  const ok = n >= nd, b = $('#toResult'); b.disabled = !ok; b.textContent = ok ? '✨ 我的方塊' : `🔒 還差 ${nd - n} 塊`; b.classList.toggle('glow', ok && !S.seen);
+}
+
+/* ---------- 收集＋問答 ---------- */
+let busy = false;
+function collect(tg) {
+  if (busy) return;
+  if (S.got[tg.id]) { toast(`「${tg.name}」已經收集過了`); return; }
+  busy = true; vib([30, 40, 60]);
+  const q = QUESTIONS[tg.q], sh = $('#sheet');
+  sh.innerHTML = `<span class="newtag">NEW!</span><h2>${tg.name}</h2><div class="where">第 ${TARGETS.indexOf(tg) + 1} 塊・${tg.where}</div>
+    <div class="qq">${q.q}</div><div class="opts">${q.a.map((o, i) => `<button class="opt" data-i="${i}">${o[0]}</button>`).join('')}</div>`;
+  $('#mCollect').classList.add('on'); burst(innerWidth / 2, innerHeight * 0.45, 50);
+  sh.querySelectorAll('.opt').forEach((b, i) => { setTimeout(() => b.classList.add('in'), 250 + i * 110); b.onclick = () => answer(tg, +b.dataset.i, b); });
+}
+function answer(tg, i, b) {
+  b.classList.add('pick'); vib(25);
+  const before = count(S) >= need();
+  S.got[tg.id] = { a: i, t: Date.now() }; save(S);
+  const n = count(S), nd = need(), N = TARGETS.length, unlocked = !before && n >= nd;
+  const ty = QUESTIONS[tg.q].a[i][1];
+  setTimeout(() => {
+    const msg = unlocked ? CHEER.unlock : n >= N ? CHEER.all : n < nd ? CHEER.near(nd - n) : CHEER.more(N - n);
+    $('#sheet').innerHTML = `<div class="done"><canvas id="dcv" width="300" height="300" style="width:150px;height:150px"></canvas>
+      <div class="big">收集成功！${n} / ${N}</div><p>這一題，你的光帶有一點<b style="color:${TYPES[ty].color}">「${TYPES[ty].name}」</b>的味道。<br>${msg}</p>
+      <div class="row">${unlocked || n >= N ? '<button class="btn pri" id="dRes">✨ 看我的方塊</button>' : '<button class="btn sec" id="dHome">看圖鑑</button><button class="btn pri" id="dScan">繼續掃描</button>'}</div></div>`;
+    const dc = $('#dcv').getContext('2d'); let t0 = performance.now(); (function a() { if (!$('#dcv')) return; dc.clearRect(0, 0, 300, 300); drawType(dc, ty, (performance.now() - t0) / 1000, 150, 150, 110); requestAnimationFrame(a); })();
+    burst(innerWidth / 2, innerHeight * 0.55, unlocked ? 160 : 70); if (unlocked) vib([60, 60, 120, 60, 200]);
+    const close = () => { $('#mCollect').classList.remove('on'); busy = false; refresh(tg.id); };
+    $('#dRes') && ($('#dRes').onclick = () => { close(); stopAR(); showResult(); });
+    $('#dHome') && ($('#dHome').onclick = () => { close(); stopAR(); });
+    $('#dScan') && ($('#dScan').onclick = () => { close(); });
+  }, 380);
+}
+
+/* ---------- AR ---------- */
+let mindar = null, arT = null;
+async function startAR() {
+  const mt = TARGETS.filter((t) => t.mind != null);
+  if (!mt.length) { toast('還沒有可以掃描的辨識檔'); return; }
+  if (!window.isSecureContext || !navigator.mediaDevices) { toast('這個網址不能開相機（要 https）', 3500); return; }
+  $('#toScan').disabled = true; $('#toScan').textContent = '開啟相機中…';
+  try {
+    const THREE = await import('three'); const { MindARThree } = await import('mindar-image-three');
+    $('#ar').classList.add('on'); $('#ar').innerHTML = '';
+    mindar = new MindARThree({ container: $('#ar'), imageTargetSrc: Q.get('mind') || '../targets.mind', uiLoading: 'no', uiScanning: 'no', uiError: 'no', filterMinCF: 0.001, filterBeta: 50, warmupTolerance: 3, missTolerance: 8 });
+    const { renderer, scene, camera } = mindar; renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    const maxIdx = Math.max(...mt.map((t) => t.mind)); const anchors = [];
+    for (let k = 0; k <= maxIdx; k++) {
+      const tg = mt.find((t) => t.mind === k); const an = mindar.addAnchor(k); if (!tg) continue;
+      const G = arEffect(THREE, an.group); const A = { tg, G, found: false, t: 0, done: false }; anchors.push(A);
+      an.onTargetFound = () => { A.found = true; A.t = 0; $('#scanUI').classList.add('found'); vib(30); };
+      an.onTargetLost = () => { A.found = false; if (!anchors.some((x) => x.found)) $('#scanUI').classList.remove('found'); };
+    }
+    await mindar.start();
+    $('#scanUI').classList.add('on'); $('#close').classList.add('on'); show(null);
+    const clock = new THREE.Clock();
+    renderer.setAnimationLoop(() => { const dt = Math.min(clock.getDelta(), 0.05);
+      for (const A of anchors) { if (!A.found) { A.G.visible = false; continue; } A.G.visible = true; A.t += dt; A.G.userData.tick(A.t);
+        if (A.t > 1.1 && !A.done) { A.done = true; collect(A.tg); setTimeout(() => (A.done = false), 4000); } }
+      renderer.render(scene, camera); });
+  } catch (e) { console.error(e); toast('相機開不起來：' + (e.name || e.message), 4000); stopAR(); }
+  $('#toScan').disabled = false; $('#toScan').textContent = '📷 掃描方塊';
+}
+function arEffect(THREE, root) {
+  const G = new THREE.Group(); root.add(G); G.visible = false;
+  const ring = new THREE.Mesh(new THREE.RingGeometry(0.42, 0.46, 64), new THREE.MeshBasicMaterial({ color: 0xFF9505, transparent: true, side: THREE.DoubleSide })); G.add(ring);
+  const cols = [0xFF9505, 0x2660A4, 0xF3F2ED, 0x8DB0E0]; const cubes = [];
+  for (let i = 0; i < 12; i++) { const s = 0.06 + Math.random() * 0.06; const m = new THREE.Mesh(new THREE.BoxGeometry(s, s, s), new THREE.MeshBasicMaterial({ color: cols[i % 4], transparent: true }));
+    const e = new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry), new THREE.LineBasicMaterial({ color: 0x000000 })); m.add(e);
+    m.userData = { a: (i / 12) * Math.PI * 2, r: 0.2 + Math.random() * 0.3, sp: 0.6 + Math.random() }; G.add(m); cubes.push(m); }
+  const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'); const g = x.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, 'rgba(255,200,120,1)'); g.addColorStop(1, 'rgba(255,149,5,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128);
+  const glow = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 1.2), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); G.add(glow);
+  G.userData.tick = (t) => { const k = Math.min(1, t / 0.8), e = 1 - Math.pow(1 - k, 3);
+    ring.scale.setScalar(0.3 + e * 1.1 + Math.sin(t * 4) * 0.02); ring.material.opacity = 1 - e * 0.5;
+    glow.material.opacity = 0.5 + 0.3 * Math.sin(t * 5); glow.position.z = 0.01;
+    cubes.forEach((m) => { const u = m.userData, a = u.a + t * u.sp; m.position.set(Math.cos(a) * u.r * e, Math.sin(a) * u.r * e, 0.05 + e * (0.15 + 0.1 * Math.sin(t * 2 + u.a))); m.rotation.set(t * u.sp, t * 1.3, 0); }); };
+  return G;
+}
+function stopAR() { if (mindar) { try { mindar.renderer.setAnimationLoop(null); mindar.stop(); } catch (e) {} mindar = null; } $('#ar').classList.remove('on'); $('#ar').innerHTML = ''; $('#scanUI').classList.remove('on', 'found'); $('#close').classList.remove('on'); show('home'); }
+
+/* ---------- 畫面切換 ---------- */
+let resultOn = false, RT = null;
+function show(v) {
+  ['home', 'result'].forEach((k) => $('#' + k).classList.toggle('on', k === v));
+  $('#dockHome').hidden = v !== 'home'; $('#dockResult').hidden = v !== 'result'; resultOn = v === 'result';
+}
+function showResult() {
+  RT = resultType(S); if (!RT) return; S.seen = 1; save(S);
+  const T = TYPES[RT], sc = scores(S), mx = Math.max(...Object.values(sc), 1);
+  $('#rName').textContent = T.name; $('#rRole').textContent = '・' + T.role + '・'; $('#rRole').style.color = T.color === '#F3F2ED' ? '#8DB0E0' : T.color;
+  $('#rLine').textContent = '「' + T.line + '」'; $('#rDesc').textContent = T.desc;
+  $('#rChips').innerHTML = T.traits.map((x) => `<span>${x}</span>`).join('');
+  $('#rBuddy').innerHTML = `最合拍的夥伴：<b>${TYPES[T.buddy].name}・${TYPES[T.buddy].role}</b>　一起看主光雕吧！`;
+  $('#rBars').innerHTML = TYPE_ORDER.map((k) => `<div><span style="width:72px">${TYPES[k].name}</span><i><u style="width:${(sc[k] / mx) * 100}%;background:${TYPES[k].color}"></u></i></div>`).join('');
+  $('#result').classList.remove('on'); show(null); setTimeout(() => { show('result'); $('#result').scrollTop = 0; burst(innerWidth / 2, innerHeight * 0.3, 140, [T.color, T.color2, '#FFFFFF']); vib([40, 40, 80]); }, 60);
+}
+
+/* ---------- 桌布 ---------- */
+async function showWall() {
+  const url = await wallpaper(S, RT); $('#wallImg').src = url; $('#wallDl').href = url;
+  const ios = /iPhone|iPad/.test(navigator.userAgent);
+  $('#wallHint').innerHTML = (ios ? '長按圖片 →「加入照片」，再到 設定 › 背景圖片 換上。' : '按「下載」存到手機，再到 設定 › 桌布 換上。') + (count(S) >= TARGETS.length ? '<br>★ 全部收集的金框限定版 ★' : `<br>收集全部 ${TARGETS.length} 塊，可以換成金框限定版。`);
+  $('#mWall').classList.add('on');
+}
+
+/* ---------- 連大螢幕 ---------- */
+async function pair(code) {
+  if (!resultType(S)) { toast(`還要再收集 ${need() - count(S)} 塊才能上大螢幕`, 3000); return; }
+  try { await sendToScreen(code, S); vib([50, 50, 150]); toast('✨ 已傳到大螢幕，抬頭看！', 4000); burst(innerWidth / 2, innerHeight * 0.4, 120); }
+  catch (e) { toast('傳送失敗，請再掃一次大螢幕', 3500); }
+}
+let qrStream = null, qrLoop = 0;
+async function scanQR() {
+  $('#qrv').classList.add('on'); $('#close').classList.add('on');
+  try { qrStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false }); }
+  catch (e) { toast('相機開不起來', 3000); stopQR(); return; }
+  const v = $('#qrVideo'); v.srcObject = qrStream; await v.play();
+  let det = null; if ('BarcodeDetector' in window) { try { det = new BarcodeDetector({ formats: ['qr_code'] }); } catch (e) {} }
+  if (!det && !window.jsQR) await new Promise((r) => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js'; s.onload = r; s.onerror = r; document.head.appendChild(s); });
+  const cv = document.createElement('canvas'), cx = cv.getContext('2d', { willReadFrequently: true }); const my = ++qrLoop;
+  const tick = async () => { if (my !== qrLoop) return; let txt = null;
+    try { if (det) { const r = await det.detect(v); txt = r[0] && r[0].rawValue; } else if (window.jsQR && v.videoWidth) { cv.width = v.videoWidth / 2; cv.height = v.videoHeight / 2; cx.drawImage(v, 0, 0, cv.width, cv.height); const r = jsQR(cx.getImageData(0, 0, cv.width, cv.height).data, cv.width, cv.height); txt = r && r.data; } } catch (e) {}
+    const m = txt && /[?&]pair=([A-Za-z0-9]+)/.exec(txt);
+    if (m) { stopQR(); pair(m[1]); return; } setTimeout(tick, 180); };
+  tick();
+}
+function stopQR() { qrLoop++; if (qrStream) qrStream.getTracks().forEach((t) => t.stop()); qrStream = null; $('#qrv').classList.remove('on'); if (!mindar) $('#close').classList.remove('on'); }
+
+/* ---------- 按鈕 ---------- */
+$('#toScan').onclick = startAR;
+$('#close').onclick = () => { if ($('#qrv').classList.contains('on')) stopQR(); else stopAR(); };
+$('#toResult').onclick = showResult;
+$('#back').onclick = () => { show('home'); refresh(); };
+$('#toWall').onclick = showWall;
+$('#wallOk').onclick = () => $('#mWall').classList.remove('on');
+$('#toScreen').onclick = scanQR;
+if (Q.has('demo')) { $('#demo').hidden = false; $('#demoBtns').innerHTML = TARGETS.map((t) => `<button data-id="${t.id}">${t.name}</button>`).join(''); $('#demoBtns').onclick = (e) => { const id = e.target.dataset.id; if (id) collect(TARGETS.find((t) => t.id === id)); }; $('#reset').onclick = () => { localStorage.removeItem('lightcube_v2'); S = load(); refresh(); }; }
+
+buildGrid(); show('home');
+const pc = Q.get('pair'); if (pc) { history.replaceState(null, '', location.pathname + (Q.has('demo') ? '?demo' : '')); if (resultType(S)) { showResult(); pair(pc); } else toast(count(S) ? `還要再收集 ${need() - count(S)} 塊才能上大螢幕` : '先去展場收集方塊吧！如果你已經收集過，請用原本那個瀏覽器開啟', 5000); }
+</script>
+</body></html>

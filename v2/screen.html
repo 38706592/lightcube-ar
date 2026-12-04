@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><title>光影立方｜方塊人格大螢幕</title>
+<style>
+html,body{margin:0;height:100%;background:#000;overflow:hidden;cursor:none}
+canvas{display:block}
+#fs{position:fixed;right:10px;bottom:10px;color:#444;font:14px sans-serif;cursor:pointer}
+</style></head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<div id="fs">F 全螢幕</div>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script type="module">
+import { TYPES, TYPE_ORDER, TARGETS } from './config.js';
+import { drawType, drawBg, waitForPhone, getStats } from './core.js';
+const cv = document.getElementById('c'), X = cv.getContext('2d'), W = 1080, H = 1920;
+const F = '"Microsoft JhengHei","Noto Sans TC",sans-serif', OR = '#FF9505', BL = '#2660A4', CR = '#F3F2ED';
+const Q = new URLSearchParams(location.search);
+const APP = Q.get('app') || new URL('./index.html', location.href).href;   // 手機端網址（QR 會指向這裡）
+const SHOW = 16;                                                            // 每位觀眾的結果畫面秒數
+function fit() { const k = Math.min(innerWidth / W, innerHeight / H); cv.style.width = W * k + 'px'; cv.style.height = H * k + 'px'; cv.style.margin = `${(innerHeight - H * k) / 2}px auto 0`; }
+addEventListener('resize', fit); fit();
+addEventListener('keydown', (e) => { if (e.key === 'f' || e.key === 'F') document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); if (e.key === 't') got({ type: TYPE_ORDER[Math.floor(Math.random() * 6)], n: 6 + Math.floor(Math.random() * 9), total: TARGETS.length }); });
+document.getElementById('fs').onclick = () => document.documentElement.requestFullscreen();
+
+/* ---------- 配對碼與 QR ---------- */
+const AL = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+let code = '', qrImg = null, ctrl = null, stats = {}, queue = [], cur = null, curT = 0, flash = 0;
+function newCode() {
+  code = Array.from({ length: 6 }, () => AL[Math.floor(Math.random() * AL.length)]).join('');
+  const q = qrcode(0, 'M'); q.addData(APP + (APP.includes('?') ? '&' : '?') + 'pair=' + code); q.make();
+  const n = q.getModuleCount(), c = document.createElement('canvas'), m = 12; c.width = c.height = (n + 8) * m; const x = c.getContext('2d');
+  x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.fillStyle = '#000';
+  for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (q.isDark(r, k)) x.fillRect((k + 4) * m, (r + 4) * m, m, m);
+  qrImg = c; listen();
+}
+async function listen() {
+  if (ctrl) ctrl.abort(); ctrl = new AbortController(); const my = code;
+  while (my === code) {
+    try { const r = await waitForPhone(my, ctrl.signal); if (r && my === code) { got(r); newCode(); return; } }
+    catch (e) { if (e.name === 'AbortError') return; await new Promise((r) => setTimeout(r, 2000)); }
+  }
+}
+function got(r) { if (!TYPES[r.type]) return; queue.push(r); stats[r.type] = (stats[r.type] || 0) + 1; }
+async function pullStats() { const s = await getStats(); if (s) stats = s; }
+pullStats(); setInterval(pullStats, 30000);
+newCode(); window.__code = () => code;
+
+/* ---------- 畫面 ---------- */
+const P = []; function burst(x, y, n, cols) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, v = 4 + Math.random() * 16; P.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 6, l: 1, c: cols[i % cols.length], r: 4 + Math.random() * 8 }); } }
+function shadowText(t, x, y, size, al = 'center') { X.font = `900 ${size}px ${F}`; X.textAlign = al; X.fillStyle = BL; X.fillText(t, x + size * 0.05, y + size * 0.05); X.fillStyle = OR; X.fillText(t, x - size * 0.03, y - size * 0.03); X.fillStyle = CR; X.fillText(t, x, y); }
+function wrap(t, maxW) { const out = []; let l = ''; for (const ch of t) { if (X.measureText(l + ch).width > maxW && l) { if ('，。、；！？」'.includes(ch)) { l += ch; out.push(l); l = ''; continue; } out.push(l); l = ch; } else l += ch; } if (l) out.push(l); return out; }
+function wrapEven(t, w) { let L = wrap(t, w); for (let k = w; L.length > 1 && [...L[L.length - 1]].length < 6 && k > w * 0.7; k -= 20) L = wrap(t, k); return L; }
+const ease = (k) => 1 - Math.pow(1 - Math.min(1, Math.max(0, k)), 3);
+function idle(t) {
+  // 直立電視 1080×1920：上標題、中步驟、QR、下 6 種人格
+  X.textAlign = 'center'; X.font = `700 30px ${F}`; X.fillStyle = OR; X.fillText('PROJECTION MAPPING ｜ 光影立方', W / 2, 130);
+  shadowText('你是哪一種方塊？', W / 2, 290, 112);
+  const steps = [['1', '用手機掃描展場裡的方塊', '海報、展板、X 展架上都有'], ['2', '每收集一塊，回答一個問題', `收集 ${Math.min(6, TARGETS.length)} 塊就能解鎖`], ['3', '在手機按「連大螢幕」掃下面 QR', '你的方塊人格會出現在這裡']];
+  steps.forEach(([n, a, b], i) => { const y = 430 + i * 112; X.fillStyle = OR; X.beginPath(); X.arc(150, y - 14, 32, 0, 7); X.fill(); X.fillStyle = '#111'; X.font = `900 36px ${F}`; X.textAlign = 'center'; X.fillText(n, 150, y - 1);
+    X.textAlign = 'left'; X.fillStyle = CR; X.font = `700 42px ${F}`; X.fillText(a, 210, y); X.fillStyle = 'rgba(243,242,237,.55)'; X.font = `500 28px ${F}`; X.fillText(b, 210, y + 42); });
+  const qs = 520, qx = (W - qs) / 2, qy = 790; X.fillStyle = 'rgba(255,149,5,' + (0.25 + 0.15 * Math.sin(t * 2)) + ')'; X.fillRect(qx - 18, qy - 18, qs + 36, qs + 36);
+  if (qrImg) X.drawImage(qrImg, qx, qy, qs, qs);
+  X.textAlign = 'center'; X.fillStyle = CR; X.font = `700 36px ${F}`; X.fillText('還沒收集？先掃這裡開始', W / 2, qy + qs + 80);
+  X.fillStyle = 'rgba(243,242,237,.4)'; X.font = `500 24px Consolas,monospace`; X.fillText('CODE ' + code, W / 2, qy + qs + 122);
+  const tot = TYPE_ORDER.reduce((a, k) => a + (stats[k] || 0), 0);
+  X.font = `700 30px ${F}`; X.fillStyle = 'rgba(243,242,237,.65)'; X.fillText(tot ? `今天已經有 ${tot} 個方塊出現` : '今天的第一個方塊，會是你嗎？', W / 2, 1510);
+  TYPE_ORDER.forEach((k, i) => { const x = 180 + (i % 3) * 360, y = 1600 + Math.floor(i / 3) * 160, T = TYPES[k], hi = Math.floor(t / 2.5) % 6 === i;
+    drawType(X, k, t + i, x, y, hi ? 48 : 40);
+    X.textAlign = 'center'; X.font = `900 ${hi ? 32 : 28}px ${F}`; X.fillStyle = hi ? T.color : CR; X.fillText(T.name, x, y + 72);
+    X.font = `700 22px ${F}`; X.fillStyle = 'rgba(243,242,237,.5)'; X.fillText(`${T.role}・${stats[k] || 0} 人`, x, y + 102); });
+}
+function reveal(t, r) {
+  const T = TYPES[r.type], k1 = ease(t / 1.2), out = ease((SHOW - t) / 0.8), cx = W / 2;
+  X.save(); X.globalAlpha = out;
+  X.fillStyle = `rgba(8,9,12,${0.95 * k1})`; X.fillRect(0, 0, W, H);
+  const R = 290 * (0.6 + 0.4 * k1); drawType(X, r.type, t, cx, 540, R);
+  X.textAlign = 'center'; X.font = `700 40px ${F}`; X.fillStyle = OR; X.globalAlpha = out * ease((t - 0.6) / 0.6); X.fillText('新的方塊出現了！', cx, 960);
+  X.globalAlpha = out * ease((t - 0.9) / 0.8); shadowText(T.name, cx, 1120, 150);
+  X.textAlign = 'center'; X.font = `900 52px ${F}`; X.fillStyle = T.color === CR ? '#8DB0E0' : T.color; X.fillText('・' + T.role + '・', cx, 1215);
+  X.globalAlpha = out * ease((t - 1.8) / 0.8); X.font = `700 42px ${F}`; X.fillStyle = CR; wrap('「' + T.line + '」', 940).forEach((l, i) => X.fillText(l, cx, 1320 + i * 56));
+  X.globalAlpha = out * ease((t - 2.6) / 0.8); X.font = `500 32px ${F}`; X.fillStyle = 'rgba(243,242,237,.8)'; wrapEven(T.desc, 880).forEach((l, i) => X.fillText(l, cx, 1430 + i * 50));
+  X.globalAlpha = out * ease((t - 3.6) / 0.8); const all = r.n >= (r.total || TARGETS.length);
+  X.font = `700 38px ${F}`; X.fillStyle = all ? '#FFD27A' : OR; X.fillText(all ? `★ 全部 ${r.n} 塊收集完成！` : `收集了 ${r.n} / ${r.total || TARGETS.length} 塊`, cx, 1720);
+  X.fillStyle = 'rgba(243,242,237,.55)'; X.font = `500 30px ${F}`; X.fillText(`最合拍的夥伴：${TYPES[T.buddy].name}`, cx, 1775);
+  X.restore();
+  if (t < 0.05) { burst(cx, 520, 260, [T.color, T.color2, '#FFFFFF', OR]); flash = 1; }
+}
+let last = performance.now(), T0 = last;
+function frame(now) {
+  const t = (now - T0) / 1000, dt = (now - last) / 1000; last = now;
+  drawBg(X, W, H, t);
+  if (!cur && queue.length) { cur = queue.shift(); curT = 0; }
+  if (cur) { curT += dt; X.globalAlpha = Math.max(0.15, 1 - ease(curT / 0.8)); idle(t); X.globalAlpha = 1; reveal(curT, cur); if (curT > SHOW) cur = null; }
+  else idle(t);
+  for (let i = P.length - 1; i >= 0; i--) { const p = P[i]; p.x += p.vx; p.y += p.vy; p.vy += 0.35; p.vx *= 0.985; p.l -= 0.008; if (p.l <= 0) { P.splice(i, 1); continue; } X.globalAlpha = p.l; X.fillStyle = p.c; X.fillRect(p.x, p.y, p.r, p.r); }
+  X.globalAlpha = 1; if (flash > 0) { X.fillStyle = `rgba(255,255,255,${flash * 0.6})`; X.fillRect(0, 0, W, H); flash -= 0.05; }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body></html>
