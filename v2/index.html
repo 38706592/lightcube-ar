@@ -155,7 +155,7 @@ h1{font-size:58px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 <script type="importmap">
-{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","mindar-image-three":"https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-three.prod.js"}}
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/","mindar-image-three":"https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-three.prod.js"}}
 </script>
 </head><body>
 <div id="bg"></div>
@@ -311,7 +311,7 @@ async function startAR() {
       for (const A of anchors) { if (!A.found) { A.G.visible = false; continue; } A.G.visible = true; A.t += dt; A.G.userData.tick(A.t);
         if (A.t > 1.1 && !A.done) { A.done = true; collect(A.tg); setTimeout(() => (A.done = false), 4000); } }
       renderer.render(scene, camera); });
-  } catch (e) { console.error(e); toast('相機開不起來：' + (e.name || e.message), 4000); stopAR(); }
+  } catch (e) { console.error(e); toast('相機開不起來：' + (e.message || e.name), 6000); stopAR(); }
   $('#toScan').disabled = false; $('#toScan').innerHTML = '掃描方塊 <span class="ar">→</span>';
 }
 function arEffect(THREE, root) {
