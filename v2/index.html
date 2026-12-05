@@ -213,7 +213,7 @@ body.over #ar,body.over #scanUI,body.over #hud{visibility:hidden}
 
 <!-- 圖鑑 -->
 <section class="view" id="home">
-  <div class="top"><a class="logo"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3 36 12 20 21 4 12Z" fill="#FF9505"/><path d="M4 12 20 21V38L4 29Z" fill="#2660A4"/><path d="M20 21 36 12V29L20 38Z" fill="#F4F2EC"/><path d="M20 3 36 12V29L20 38 4 29V12ZM4 12 20 21 36 12M20 21V38" fill="none" stroke="#0b0c10" stroke-width="1.4"/></svg><span>光影立方<small>治平高中 · 商管群</small></span></a><span class="mono">CUBE INDEX · 1204s</span></div>
+  <div class="top"><a class="logo"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3 36 12 20 21 4 12Z" fill="#FF9505"/><path d="M4 12 20 21V38L4 29Z" fill="#2660A4"/><path d="M20 21 36 12V29L20 38Z" fill="#F4F2EC"/><path d="M20 3 36 12V29L20 38 4 29V12ZM4 12 20 21 36 12M20 21V38" fill="none" stroke="#0b0c10" stroke-width="1.4"/></svg><span>光影立方<small>治平高中 · 商管群</small></span></a><span class="mono">CUBE INDEX · 1204t</span></div>
   <div class="crumb"><b>AR</b> / COLLECTION</div>
   <h1><span class="gt" data-t="方塊圖鑑">方塊圖鑑</span></h1>
   <p class="lead">展場裡藏著 <b id="nT">14</b> 塊方塊。用手機掃描海報和展板上的方塊，把它們收集起來，就能知道<b class="o" style="color:var(--or)">你是哪一種方塊</b>。</p>
@@ -250,8 +250,8 @@ body.over #ar,body.over #scanUI,body.over #hud{visibility:hidden}
 <canvas id="fx"></canvas>
 
 <script type="module">
-import { TARGETS, TYPES, TYPE_ORDER, QUESTIONS, CHEER, MIND_IMAGES } from './config.js?v=1204s';
-import { load, save, count, need, scores, resultType, drawType, setFlat, wallpaper, sendToScreen } from './core.js?v=1204s';
+import { TARGETS, TYPES, TYPE_ORDER, QUESTIONS, CHEER, MIND_IMAGES } from './config.js?v=1204t';
+import { load, save, count, need, scores, resultType, drawType, setFlat, wallpaper, sendToScreen } from './core.js?v=1204t';
 setFlat(true);
 const $ = (s) => document.querySelector(s), Q = new URLSearchParams(location.search);
 let S = load();
@@ -320,7 +320,7 @@ function collect(tg) {
   busy = true; pauseScan(); vib([30, 40, 60]);
   const q = QUESTIONS[tg.q], sh = $('#sheet');
   sh.innerHTML = `<div class="tagrow"><span class="newtag">NEW CUBE</span><span class="mono">NO.${String(TARGETS.indexOf(tg) + 1).padStart(2, '0')} / ${String(TARGETS.length).padStart(2, '0')}</span></div><h2>${tg.name}</h2><div class="where">${tg.where}</div>
-    <div class="qq"><small>QUESTION · 答完題才會繼續掃描</small>${q.q}</div><div class="opts">${q.a.map((o, i) => `<button class="opt" data-i="${i}"><b>${'ABCD'[i]}</b><span>${o[0]}</span></button>`).join('')}</div>`;
+    <div class="qq"><small>QUESTION · 答完題才會繼續掃描</small>${q.q}</div><div class="opts">${[0, 1, 2, 3].sort(() => Math.random() - 0.5).map((i, j) => `<button class="opt" data-i="${i}"><b>${'ABCD'[j]}</b><span>${q.a[i][0]}</span></button>`).join('')}</div>`;
   $('#mCollect').classList.add('on'); burst(innerWidth / 2, innerHeight * 0.45, 50);
   sh.querySelectorAll('.opt').forEach((b, i) => { setTimeout(() => b.classList.add('in'), 250 + i * 110); b.onclick = () => answer(tg, +b.dataset.i, b); });
 }
@@ -356,7 +356,7 @@ async function startAR() {
   try {
     const THREE = await import('three'); const { MindARThree } = await import('mindar-image-three');
     $('#ar').classList.add('on'); $('#ar').innerHTML = '';
-    mindar = new MindARThree({ container: $('#ar'), imageTargetSrc: Q.get('mind') || './targets.mind?v=1204s', uiLoading: 'no', uiScanning: 'no', uiError: 'no', filterMinCF: 0.001, filterBeta: 50, warmupTolerance: 3, missTolerance: 8 });
+    mindar = new MindARThree({ container: $('#ar'), imageTargetSrc: Q.get('mind') || './targets.mind?v=1204t', uiLoading: 'no', uiScanning: 'no', uiError: 'no', filterMinCF: 0.001, filterBeta: 50, warmupTolerance: 3, missTolerance: 8 });
     const { renderer, scene, camera } = mindar; renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
     const ix = (t) => [].concat(t.mind); const maxIdx = Math.max(...mt.flatMap(ix)); const anchors = []; ANCH = anchors;
     for (let k = 0; k <= maxIdx; k++) {
@@ -384,8 +384,8 @@ function popFX(THREE, root, name, tg) {
   let asked = false;
   G.userData.tick = (t) => { if (!asked) { asked = true; load(); } if (!st.ready) return; if (st.t0 == null || t < st.last) st.t0 = st.t0 == null ? t : 0; st.last = t; tickFX(st, t - st.t0); };   // 第一次掃到才載入圖層
   const tl = new THREE.TextureLoader(), base = './fx/' + name + '/';
-  const tex = (f) => new Promise((ok) => tl.load(base + f + '?v=1204s', (x) => { x.colorSpace = THREE.SRGBColorSpace; x.anisotropy = 4; ok(x); }, undefined, () => ok(null)));
-  const load = () => fetch(base + 'fx.json?v=1204s', { cache: 'no-store' }).then((r) => r.json()).then(async (J) => {
+  const tex = (f) => new Promise((ok) => tl.load(base + f + '?v=1204t', (x) => { x.colorSpace = THREE.SRGBColorSpace; x.anisotropy = 4; ok(x); }, undefined, () => ok(null)));
+  const load = () => fetch(base + 'fx.json?v=1204t', { cache: 'no-store' }).then((r) => r.json()).then(async (J) => {
     const asp = J.H / J.W; st.asp = asp;
     const cov = null;   // 不放白色底板，只讓圖層浮起來
     if (cov) { st.cover = new THREE.Mesh(new THREE.PlaneGeometry(1, asp), new THREE.MeshBasicMaterial({ map: cov, transparent: true, opacity: 0, depthWrite: false })); st.cover.position.z = 0.002; st.cover.renderOrder = 1; G.add(st.cover); }
