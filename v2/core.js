@@ -1,5 +1,5 @@
 /* 共用：進度存檔、算人格、人格動畫、手機桌布、中繼站 */
-import { TARGETS, TYPES, TYPE_ORDER, QUESTIONS, UNLOCK, RELAY } from './config.js?v=1204r';
+import { TARGETS, TYPES, TYPE_ORDER, QUESTIONS, UNLOCK, RELAY } from './config.js?v=1204s';
 
 const KEY = 'lightcube_v2';
 export const need = () => Math.min(UNLOCK, TARGETS.length);
@@ -14,7 +14,7 @@ export function load() {
   return s;
 }
 export const save = (s) => localStorage.setItem(KEY, JSON.stringify(s));
-export const count = (s) => Object.keys(s.got).length;
+export const count = (s) => TARGETS.filter((t) => s.got[t.id]).length;   // 只算目前圖鑑裡還有的
 export function scores(s) {
   const sc = Object.fromEntries(TYPE_ORDER.map((k) => [k, 0]));
   for (const [id, g] of Object.entries(s.got)) {

@@ -18,7 +18,6 @@ export const TARGETS = [
   { id: 'x4',     name: 'X 展架・主光雕展演', where: '主舞台旁',   mind: 15, q: 3  },
   { id: 'x5',     name: 'X 展架・學生光雕',   where: '學生光雕區', mind: 16, q: 8  },
   { id: 'x6',     name: 'X 展架・學生作品科展', where: '作品展示區', mind: 17, q: 5 },
-  { id: 'x7',     name: 'X 展架・直播區',     where: '直播互動區', mind: 18, q: 10 },
 ];
 
 /* 收集幾塊就能解鎖方塊人格（超過圖鑑數量時會自動改成全部） */
