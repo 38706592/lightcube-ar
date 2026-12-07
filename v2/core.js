@@ -1,6 +1,6 @@
 /* 共用：進度存檔、算人格、人格動畫、手機桌布、中繼站 */
-import { TARGETS, TYPES, TYPE_ORDER, QUESTIONS, UNLOCK, RELAY } from './config.js?v=1207b';
-import { LANG, t as tr } from './i18n.js?v=1207b';
+import { TARGETS, TYPES, TYPE_ORDER, QUESTIONS, UNLOCK, RELAY } from './config.js?v=1207c';
+import { LANG, t as tr } from './i18n.js?v=1207c';
 
 const KEY = 'lightcube_v2';
 export const need = () => Math.min(UNLOCK, TARGETS.length);
@@ -204,3 +204,26 @@ export async function waitForPhone(code, signal) {
   if (r.status === 200) return r.json(); return null;
 }
 export async function getStats() { try { const r = await fetch(API('stats'), { cache: 'no-store' }); return r.ok ? r.json() : null; } catch (e) { return null; } }
+
+/* ---------- 網站更新時自動重新整理 ----------
+   每次推版：把 version.txt 改成新的版本字（跟 ?v= 一樣）。頁面定時去讀 version.txt，
+   跟自己的版本不一樣、而且 canReload() 說現在沒在忙，就換成新網址重新載入（避開快取）。
+   同一個新版本最多自動重載 2 次，避免 CDN 還沒更新時一直重整。 */
+export function watchVersion(build, canReload, every = 60000) {
+  const vurl = new URL('./version.txt', import.meta.url).href.split('?')[0];
+  let want = '';
+  const go = () => {
+    const k = 'lc_reload_' + location.pathname + want, n = +(sessionStorage.getItem(k) || 0);
+    if (n >= 2) return; sessionStorage.setItem(k, n + 1);
+    const u = new URL(location.href); u.searchParams.set('_r', want); location.replace(u.href);
+  };
+  const check = async () => {
+    try {
+      if (!want) { const r = await fetch(vurl + '?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) return; const v = (await r.text()).trim(); if (/^[\w.-]{2,20}$/.test(v) && v !== build) want = v; }
+      if (want && canReload()) go();
+    } catch (e) {}
+  };
+  setTimeout(check, 3000); setInterval(check, every);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
+  return check;
+}
