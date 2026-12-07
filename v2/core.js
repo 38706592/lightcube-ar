@@ -1,5 +1,6 @@
 /* 共用：進度存檔、算人格、人格動畫、手機桌布、中繼站 */
-import { TARGETS, TYPES, TYPE_ORDER, QUESTIONS, UNLOCK, RELAY } from './config.js?v=1204t';
+import { TARGETS, TYPES, TYPE_ORDER, QUESTIONS, UNLOCK, RELAY } from './config.js?v=1207a';
+import { LANG, t as tr } from './i18n.js?v=1207a';
 
 const KEY = 'lightcube_v2';
 export const need = () => Math.min(UNLOCK, TARGETS.length);
@@ -186,7 +187,7 @@ export async function wallpaper(s, type) {
   X.textAlign = 'right'; X.font = `400 24px ${M}`; X.fillStyle = '#8c919c'; X.fillText(all ? 'COMPLETE' : 'COLLECTED', W - 96, py + 56);
   X.font = `700 54px ${G}`; X.fillStyle = ACC; X.fillText(pad2(n) + ' / ' + pad2(N), W - 96, py + 122);
   const cw = (W - 192 - (N - 1) * 8) / N; TARGETS.forEach((tg, i) => { X.fillStyle = s.got[tg.id] ? ACC : 'rgba(244,242,236,.12)'; X.fillRect(96 + i * (cw + 8), py + 158, cw, 12); });
-  X.textAlign = 'center'; X.font = `400 22px ${M}`; X.fillStyle = '#6c717c'; X.fillText('治平高中 跆拳道館 ・ 多媒體技術科', CX, H - 92);
+  X.textAlign = 'center'; X.font = `400 22px ${M}`; X.fillStyle = '#6c717c'; X.fillText(tr('wpFoot'), CX, H - 92);
   return c.toDataURL('image/png');
 }
 
@@ -194,7 +195,7 @@ export async function wallpaper(s, type) {
 const API = (p) => (RELAY || '') + '/api/' + p;
 export async function sendToScreen(code, s) {
   const type = resultType(s); if (!type) throw new Error('locked');
-  const body = { type, n: count(s), total: TARGETS.length, sc: scores(s) };
+  const body = { type, n: count(s), total: TARGETS.length, sc: scores(s), lang: LANG };
   const r = await fetch(API('send?c=' + encodeURIComponent(code)), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
   if (!r.ok) throw new Error('send ' + r.status); return body;
 }

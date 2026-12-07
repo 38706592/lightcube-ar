@@ -34,7 +34,7 @@ export class Hub {
       if (!c) return json(400, { err: 'code' });
       let v; try { v = await req.json(); } catch (e) { return json(400, { err: 'bad' }); }
       if (!TYPES.includes(v.type)) return json(400, { err: 'type' });
-      const o = { type: v.type, n: Math.max(0, Math.min(99, +v.n || 0)), total: Math.max(0, Math.min(99, +v.total || 0)) };
+      const o = { type: v.type, n: Math.max(0, Math.min(99, +v.n || 0)), total: Math.max(0, Math.min(99, +v.total || 0)), lang: ['zh', 'en', 'ja'].includes(v.lang) ? v.lang : 'zh' };
       const key = 's:' + day, s = (await this.state.storage.get(key)) || {}; s[o.type] = (s[o.type] || 0) + 1; await this.state.storage.put(key, s);
       const w = this.waiters.get(c); if (w) { this.waiters.delete(c); w(o); } else this.held.set(c, { v: o, exp: Date.now() + 120000 });
       return json(200, { ok: 1 });

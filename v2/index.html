@@ -178,6 +178,14 @@ body.over #ar,body.over #scanUI,body.over #hud{visibility:hidden}
 #start .lnk{position:relative;display:flex;justify-content:space-between;align-items:center;margin-top:14px;min-height:50px;padding:0 16px;border:2px solid #000;color:#000;background:none;width:100%;text-decoration:none;font-weight:900;font-size:16px;letter-spacing:1px;box-sizing:border-box}
 #start .lnk span{font-family:var(--mono);font-size:11px;letter-spacing:1px;font-weight:700}
 #start .lnk:active{background:#000;color:#F6F4EF}
+.langsw{display:inline-flex;gap:0;border:1.5px solid currentColor;font:700 11px/1 var(--mono);letter-spacing:1px}
+.langsw button{all:unset;cursor:pointer;padding:6px 9px;opacity:.55}
+.langsw button.on{opacity:1;background:currentColor}.langsw button.on{color:inherit}
+#start .langsw{position:absolute;top:calc(env(safe-area-inset-top) + 62px);right:22px;color:#000;z-index:2}
+#start .langsw button.on{background:#000;color:#F6F4EF}
+.langsw.in{float:right;margin-top:-6px;letter-spacing:1px;color:var(--paper)}.langsw.in button.on{background:var(--paper);color:var(--ink)}
+body.lang-en #start h2,body.lang-ja #start h2{letter-spacing:1px}
+body.lang-ja{--cjk:"Noto Sans JP","Noto Sans TC","Hiragino Sans",sans-serif;font-family:var(--cjk)}
 #start .small{position:relative;font-family:var(--mono);font-size:11px;margin-top:12px;text-align:center}
 #resetBtn{display:block;margin:34px auto 0;padding:10px 18px;border:1px solid var(--line);color:var(--mute);font-family:var(--mono);font-size:12px;letter-spacing:.16em;background:none}
 #resetBtn:active{color:var(--paper);border-color:var(--or)}
@@ -190,44 +198,45 @@ body.over #ar,body.over #scanUI,body.over #hud{visibility:hidden}
 </head><body>
 <div id="bg"></div>
 <div id="ar"></div>
-<div id="scanUI"><div class="box"><i></i><i></i><i></i><i></i><div class="line"></div></div><div class="hint">把鏡頭對準展板上的方塊<small>SCANNING · CUBE TARGET</small></div></div>
+<div id="scanUI"><div class="box"><i></i><i></i><i></i><i></i><div class="line"></div></div><div class="hint"><span data-i18n="scanHint">把鏡頭對準展板上的方塊</span><small>SCANNING · CUBE TARGET</small></div></div>
 <button id="close" aria-label="關閉">×</button>
 <section id="start">
+  <div class="langsw" data-lsw></div>
   <div class="frame"></div>
-  <div class="stop"><span>115 學年度</span><span>2026.12.05—12.19</span></div>
+  <div class="stop"><span data-i18n="year">115 學年度</span><span>2026.12.05—12.19</span></div>
   <div>
     <h1>LIGHT<br>CUBE</h1>
     <h2>光影立方・AR</h2>
-    <p>開啟相機，把鏡頭對準展場裡 <span class="hl">酷卡</span> <span class="hl">海報</span> <span class="hl">展板</span> <span class="hl" style="white-space:nowrap">X 展架</span> 上的方塊，<br>方塊會從畫面裡浮出來。收集 <b id="sNeed">6</b> 塊，到大螢幕揭曉你是哪一種方塊。</p>
+    <p data-i18n="startP">開啟相機，把鏡頭對準展場裡 <span class="hl">酷卡</span> <span class="hl">海報</span> <span class="hl">展板</span> <span class="hl" style="white-space:nowrap">X 展架</span> 上的方塊，<br>方塊會從畫面裡浮出來。收集 <b id="sNeed">6</b> 塊，到大螢幕揭曉你是哪一種方塊。</p>
   </div>
   <div>
     <div class="sbars"></div>
-    <button id="go" type="button">開啟相機 START AR</button>
-    <button class="lnk" id="goBook" type="button">方塊圖鑑<span id="sGot">已收集 0 / 14 →</span></button>
-    <a class="lnk" href="https://lightcube-cpshs.pages.dev/" target="_blank" rel="noopener">光影立方 官網<span>展覽資訊・3D 展場 →</span></a>
-    <div class="small">需允許相機權限｜治平高中 商業與管理群 多媒體技術科</div>
+    <button id="go" type="button" data-i18n="go">開啟相機 START AR</button>
+    <button class="lnk" id="goBook" type="button"><span data-i18n="book" style="all:unset">方塊圖鑑</span><span id="sGot">已收集 0 / 14 →</span></button>
+    <a class="lnk" href="https://lightcube-cpshs.pages.dev/" target="_blank" rel="noopener"><span data-i18n="site" style="all:unset">光影立方 官網</span><span data-i18n="siteSub">展覽資訊・3D 展場 →</span></a>
+    <div class="small" data-i18n="small">需允許相機權限｜治平高中 商業與管理群 多媒體技術科</div>
   </div>
 </section>
 <div id="hud"><b id="hN">00</b><span>/ <span id="hAll">14</span></span><i><u id="hBar" style="width:0"></u></i></div>
-<div id="startErr"><div id="startMsg">要用相機掃描展場裡的方塊</div><button class="btn pri" id="startGo" style="flex:none">開啟相機 <span class="ar">→</span></button><button class="btn sec" id="startBook" style="flex:none">先看圖鑑</button></div>
+<div id="startErr"><div id="startMsg" data-i18n="startMsg">要用相機掃描展場裡的方塊</div><button class="btn pri" id="startGo" style="flex:none"><span data-i18n="openCam">開啟相機</span> <span class="ar">→</span></button><button class="btn sec" id="startBook" style="flex:none" data-i18n="bookFirst">先看圖鑑</button></div>
 
 <!-- 圖鑑 -->
 <section class="view" id="home">
-  <div class="top"><a class="logo"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3 36 12 20 21 4 12Z" fill="#FF9505"/><path d="M4 12 20 21V38L4 29Z" fill="#2660A4"/><path d="M20 21 36 12V29L20 38Z" fill="#F4F2EC"/><path d="M20 3 36 12V29L20 38 4 29V12ZM4 12 20 21 36 12M20 21V38" fill="none" stroke="#0b0c10" stroke-width="1.4"/></svg><span>光影立方<small>治平高中 · 商管群</small></span></a><span class="mono">CUBE INDEX · 1204t</span></div>
-  <div class="crumb"><b>AR</b> / COLLECTION</div>
-  <h1><span class="gt" data-t="方塊圖鑑">方塊圖鑑</span></h1>
-  <p class="lead">展場裡藏著 <b id="nT">14</b> 塊方塊。用手機掃描海報和展板上的方塊，把它們收集起來，就能知道<b class="o" style="color:var(--or)">你是哪一種方塊</b>。</p>
+  <div class="top"><a class="logo"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3 36 12 20 21 4 12Z" fill="#FF9505"/><path d="M4 12 20 21V38L4 29Z" fill="#2660A4"/><path d="M20 21 36 12V29L20 38Z" fill="#F4F2EC"/><path d="M20 3 36 12V29L20 38 4 29V12ZM4 12 20 21 36 12M20 21V38" fill="none" stroke="#0b0c10" stroke-width="1.4"/></svg><span>光影立方<small data-i18n="school">治平高中 · 商管群</small></span></a><span class="mono">CUBE INDEX · 1207a</span></div>
+  <div class="crumb"><b>AR</b> / COLLECTION<span class="langsw in" data-lsw></span></div>
+  <h1><span class="gt" id="bookH" data-t="方塊圖鑑">方塊圖鑑</span></h1>
+  <p class="lead" data-i18n="lead">展場裡藏著 <b id="nT">14</b> 塊方塊。用手機掃描海報和展板上的方塊，把它們收集起來，就能知道<b class="o" style="color:var(--or)">你是哪一種方塊</b>。</p>
   <div class="prog"><div class="num"><span id="nGot">0</span><sup>/<span id="nAll">14</span></sup></div><div class="en">COLLECTED</div>
     <div class="bar"><i id="pBar"></i></div><div class="cheer" id="cheer"></div></div>
-  <div class="ghead"><b>收集進度</b><span>01 — <span id="nLast">14</span></span></div>
+  <div class="ghead"><b data-i18n="progress">收集進度</b><span>01 — <span id="nLast">14</span></span></div>
   <div class="grid" id="grid"></div>
-  <button id="resetBtn" type="button">↺ 重置進度 RESET</button>
+  <button id="resetBtn" type="button" data-i18n="reset">↺ 重置進度 RESET</button>
   <div class="demo" id="demo" hidden>測試模式（不用相機，直接收集）：<div id="demoBtns"></div><button id="reset">清除進度</button></div>
 </section>
 
 <!-- 結果 -->
 <section class="view" id="result">
-  <div class="top"><a class="logo"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3 36 12 20 21 4 12Z" fill="#FF9505"/><path d="M4 12 20 21V38L4 29Z" fill="#2660A4"/><path d="M20 21 36 12V29L20 38Z" fill="#F4F2EC"/><path d="M20 3 36 12V29L20 38 4 29V12ZM4 12 20 21 36 12M20 21V38" fill="none" stroke="#0b0c10" stroke-width="1.4"/></svg><span>光影立方<small>治平高中 · 商管群</small></span></a><span class="mono">MY CUBE</span></div>
+  <div class="top"><a class="logo"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3 36 12 20 21 4 12Z" fill="#FF9505"/><path d="M4 12 20 21V38L4 29Z" fill="#2660A4"/><path d="M20 21 36 12V29L20 38Z" fill="#F4F2EC"/><path d="M20 3 36 12V29L20 38 4 29V12ZM4 12 20 21 36 12M20 21V38" fill="none" stroke="#0b0c10" stroke-width="1.4"/></svg><span>光影立方<small data-i18n="school">治平高中 · 商管群</small></span></a><span class="mono">MY CUBE</span></div>
   <canvas id="rc" width="840" height="840"></canvas>
   <div class="rtag rv"><b id="rRole"></b><span>YOUR CUBE TYPE</span></div>
   <h1 class="rname rv" style="--d:1"><span class="gt" id="rName"></span></h1>
@@ -238,21 +247,29 @@ body.over #ar,body.over #scanUI,body.over #hud{visibility:hidden}
   <div class="bars rv" style="--d:6" id="rBars"></div>
 </section>
 
-<div class="dock" id="dockAR" hidden><button class="btn sec" id="toBook" style="flex:.7">圖鑑</button><button class="btn sec" id="toReveal">還差 6 塊解鎖</button></div>
-<div class="dock" id="dockHome" hidden><button class="btn sec" id="toResult" disabled>我的方塊</button><button class="btn pri" id="toScan">回到相機 <span class="ar">→</span></button></div>
-<div class="dock" id="dockResult" hidden><button class="btn sec" id="back" style="flex:.6">圖鑑</button><button class="btn sec" id="toWall">手機桌布</button><button class="btn pri" id="toScreen">回到相機 <span class="ar">→</span></button></div>
+<div class="dock" id="dockAR" hidden><button class="btn sec" id="toBook" style="flex:.7" data-i18n="bookBtn">圖鑑</button><button class="btn sec" id="toReveal">還差 6 塊解鎖</button></div>
+<div class="dock" id="dockHome" hidden><button class="btn sec" id="toResult" disabled data-i18n="myCube">我的方塊</button><button class="btn pri" id="toScan">回到相機 <span class="ar">→</span></button></div>
+<div class="dock" id="dockResult" hidden><button class="btn sec" id="back" style="flex:.6" data-i18n="bookBtn">圖鑑</button><button class="btn sec" id="toWall" data-i18n="wallBtn">手機桌布</button><button class="btn pri" id="toScreen"><span data-i18n="backCam">回到相機</span> <span class="ar">→</span></button></div>
 
 <div class="modal" id="mCollect"><div class="sheet" id="sheet"></div></div>
-<div class="modal" id="mReset"><div class="sheet"><h3>要重置收集進度嗎？</h3><p>手機上的收集紀錄、回答、方塊人格都會清掉，回到 0 塊重新開始。<br>重新收集滿 6 塊後，可以再到大螢幕揭曉一次。</p><div class="row"><button class="btn sec" id="resetNo">取消</button><button class="btn pri" id="resetYes">重置</button></div></div></div>
-<div class="modal" id="mWall"><div class="sheet"><img id="wallImg" alt="手機桌布"><div class="small" id="wallHint"></div><div class="row"><a class="btn sec" id="wallDl" download="光影立方_我的方塊.png" >下載</a><button class="btn pri" id="wallOk">完成</button></div></div></div>
-<div id="qrv"><video id="qrVideo" playsinline muted></video><div class="box"></div><div class="hint">掃描大螢幕上的 QR Code<small>PAIR WITH SCREEN</small></div></div>
+<div class="modal" id="mReset"><div class="sheet"><h3 data-i18n="resetQ">要重置收集進度嗎？</h3><p data-i18n="resetP">手機上的收集紀錄、回答、方塊人格都會清掉，回到 0 塊重新開始。<br>重新收集滿 6 塊後，可以再到大螢幕揭曉一次。</p><div class="row"><button class="btn sec" id="resetNo" data-i18n="cancel">取消</button><button class="btn pri" id="resetYes" data-i18n="resetDo">重置</button></div></div></div>
+<div class="modal" id="mWall"><div class="sheet"><img id="wallImg" alt="手機桌布"><div class="small" id="wallHint"></div><div class="row"><a class="btn sec" id="wallDl" download="光影立方_我的方塊.png" data-i18n="download">下載</a><button class="btn pri" id="wallOk" data-i18n="done">完成</button></div></div></div>
+<div id="qrv"><video id="qrVideo" playsinline muted></video><div class="box"></div><div class="hint"><span data-i18n="qrHint">掃描大螢幕上的 QR Code</span><small>PAIR WITH SCREEN</small></div></div>
 <div id="toast"></div>
 <canvas id="fx"></canvas>
 
 <script type="module">
-import { TARGETS, TYPES, TYPE_ORDER, QUESTIONS, CHEER, MIND_IMAGES } from './config.js?v=1204t';
-import { load, save, count, need, scores, resultType, drawType, setFlat, wallpaper, sendToScreen } from './core.js?v=1204t';
+import * as CFG from './config.js?v=1207a';
+import { LANG, LANGS, LANG_LABEL, setLang, localize, t } from './i18n.js?v=1207a';
+localize(CFG);
+const { TARGETS, TYPES, TYPE_ORDER, QUESTIONS, CHEER, MIND_IMAGES } = CFG;
+import { load, save, count, need, scores, resultType, drawType, setFlat, wallpaper, sendToScreen } from './core.js?v=1207a';
 setFlat(true);
+/* 語言：靜態文字＋切換按鈕 */
+document.documentElement.lang = LANG === 'zh' ? 'zh-Hant' : LANG; document.body.classList.add('lang-' + LANG);
+if (LANG !== 'zh') { document.querySelectorAll('[data-i18n]').forEach((e) => { const v = t(e.dataset.i18n); if (typeof v === 'string') e.innerHTML = v; }); const bh = document.querySelector('#bookH'); bh.textContent = bh.dataset.t = t('book'); document.querySelector('#close').setAttribute('aria-label', t('close')); document.querySelector('#wallImg').alt = t('wallAlt'); document.querySelector('#wallDl').setAttribute('download', t('wallFile')); }
+if (LANG === 'ja') { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@500;700;900&display=swap'; document.head.appendChild(l); }
+document.querySelectorAll('[data-lsw]').forEach((w) => { w.innerHTML = LANGS.map((l) => `<button type="button" data-l="${l}"${l === LANG ? ' class="on"' : ''}>${LANG_LABEL[l]}</button>`).join(''); w.onclick = (e) => { const b = e.target.closest('button'); if (b && b.dataset.l !== LANG) setLang(b.dataset.l); }; });
 const $ = (s) => document.querySelector(s), Q = new URLSearchParams(location.search);
 let S = load();
 const vib = (p) => navigator.vibrate && navigator.vibrate(p);
@@ -297,16 +314,16 @@ function refresh(newId) {
   $('#pBar').style.width = (100 * n / N) + '%'; $('#nGot').textContent = String(n).padStart(2, '0'); $('#nLast').textContent = String(N).padStart(2, '0');
   for (const c of cells) { const got = !!S.got[c.tg.id]; c.d.classList.toggle('got', got); c.d.querySelector('.q').style.display = got ? 'none' : ''; c.d.querySelector('.nm').innerHTML = got ? c.tg.name : `${c.tg.where}`; if (newId === c.tg.id) { c.d.classList.remove('new'); void c.d.offsetWidth; c.d.classList.add('new'); } }
   const ch = $('#cheer');
-  if (n === 0) ch.innerHTML = `還沒收集任何方塊<small>COLLECT ${nd} TO UNLOCK</small>`;
+  if (n === 0) ch.innerHTML = `${t('none')}<small>COLLECT ${nd} TO UNLOCK</small>`;
   else if (n < nd) ch.innerHTML = (n === 1 ? CHEER.first : CHEER.near(nd - n)) + `<small>${nd - n} MORE TO UNLOCK</small>`;
   else if (n < N) ch.innerHTML = CHEER.more(N - n) + `<small>CUBE TYPE UNLOCKED</small>`;
   else ch.innerHTML = CHEER.all + `<small>COMPLETE · GOLD WALLPAPER</small>`;
-  $('#sNeed').textContent = nd; $('#sGot').textContent = `已收集 ${n} / ${N} →`;
+  $('#sNeed').textContent = nd; $('#sGot').textContent = t('gotN', n, N);
   $('#hN').textContent = String(n).padStart(2, '0'); $('#hAll').textContent = N; $('#hBar').style.width = (100 * n / N) + '%';
   if (newId) { const h = $('#hud'); h.classList.remove('bump'); void h.offsetWidth; h.classList.add('bump'); }
   const rv = $('#toReveal'); rv.classList.toggle('qr', n >= nd && !S.shown); rv.classList.toggle('ready', n >= nd);
-  rv.innerHTML = n < nd ? `還差 ${nd - n} 塊解鎖` : S.shown ? '我的方塊 <span class="ar">→</span>' : '對準大螢幕 QR 揭曉';
-  const ok = n >= nd, b = $('#toResult'); b.disabled = !ok; b.textContent = ok ? (S.shown ? '我的方塊' : '到大螢幕揭曉') : `還差 ${nd - n} 塊`; $('#toScan').innerHTML = mindar ? '回到相機 <span class="ar">→</span>' : '開啟相機 <span class="ar">→</span>'; b.classList.toggle('ready', ok);
+  rv.innerHTML = n < nd ? t('needN', nd - n) : S.shown ? t('myCube') + ' <span class="ar">→</span>' : t('aimQR');
+  const ok = n >= nd, b = $('#toResult'); b.disabled = !ok; b.textContent = ok ? (S.shown ? t('myCube') : t('toScreen')) : t('needShort', nd - n); $('#toScan').innerHTML = (mindar ? t('backCam') : t('openCamA')) + ' <span class="ar">→</span>'; b.classList.toggle('ready', ok);
 }
 
 /* ---------- 收集＋問答 ---------- */
@@ -316,11 +333,11 @@ function pauseScan() { if (!mindar) return; try { mindar.pause(true); } catch (e
 function resumeScan() { quietUntil = Date.now() + 1800; document.body.classList.remove('quiz'); if (!mindar) return; ANCH.forEach((A) => { A.t = 0; A.done = false; }); try { mindar.unpause(); } catch (e) {} }
 function collect(tg) {
   if (busy || Date.now() < quietUntil || $('#mCollect').classList.contains('on') || document.body.classList.contains('over')) return;   // 圖鑑／結果開著時，背景相機不觸發
-  if (S.got[tg.id]) { const k = 'seen_' + tg.id; if (!collect[k] || Date.now() - collect[k] > 15000) { collect[k] = Date.now(); toast(`「${tg.name}」已經收集過了，找找別塊吧`); } return; }
+  if (S.got[tg.id]) { const k = 'seen_' + tg.id; if (!collect[k] || Date.now() - collect[k] > 15000) { collect[k] = Date.now(); toast(t('already', tg.name)); } return; }
   busy = true; pauseScan(); vib([30, 40, 60]);
   const q = QUESTIONS[tg.q], sh = $('#sheet');
   sh.innerHTML = `<div class="tagrow"><span class="newtag">NEW CUBE</span><span class="mono">NO.${String(TARGETS.indexOf(tg) + 1).padStart(2, '0')} / ${String(TARGETS.length).padStart(2, '0')}</span></div><h2>${tg.name}</h2><div class="where">${tg.where}</div>
-    <div class="qq"><small>QUESTION · 答完題才會繼續掃描</small>${q.q}</div><div class="opts">${[0, 1, 2, 3].sort(() => Math.random() - 0.5).map((i, j) => `<button class="opt" data-i="${i}"><b>${'ABCD'[j]}</b><span>${q.a[i][0]}</span></button>`).join('')}</div>`;
+    <div class="qq"><small>${t('qTag')}</small>${q.q}</div><div class="opts">${[0, 1, 2, 3].sort(() => Math.random() - 0.5).map((i, j) => `<button class="opt" data-i="${i}"><b>${'ABCD'[j]}</b><span>${q.a[i][0]}</span></button>`).join('')}</div>`;
   $('#mCollect').classList.add('on'); burst(innerWidth / 2, innerHeight * 0.45, 50);
   sh.querySelectorAll('.opt').forEach((b, i) => { setTimeout(() => b.classList.add('in'), 250 + i * 110); b.onclick = () => answer(tg, +b.dataset.i, b); });
 }
@@ -331,10 +348,10 @@ function answer(tg, i, b) {
   const n = count(S), nd = need(), N = TARGETS.length, unlocked = !before && n >= nd;
   const ty = QUESTIONS[tg.q].a[i][1];
   setTimeout(() => {
-    const msg = unlocked ? '解鎖了！你的方塊人格已經準備好。<br><b>走到大螢幕前面，用這個相機對準螢幕上的 QR</b>，就會揭曉。' : n >= N ? CHEER.all : n < nd ? CHEER.near(nd - n) : CHEER.more(N - n);
+    const msg = unlocked ? t('unlockMsg') : n >= N ? CHEER.all : n < nd ? CHEER.near(nd - n) : CHEER.more(N - n);
     $('#sheet').innerHTML = `<div class="done"><canvas id="dcv" width="300" height="300" style="width:150px;height:150px"></canvas>
-      <div class="big">${String(n).padStart(2, '0')} / ${String(N).padStart(2, '0')}<small>COLLECTED</small></div><p>這一題，你的光帶有一點<b style="color:${TYPES[ty].color === '#F3F2ED' ? '#4f8fdc' : TYPES[ty].color}">「${TYPES[ty].name}」</b>的味道。<br>${msg}</p>
-      <div class="row">${(unlocked || n >= N) && !S.shown ? '<button class="btn pri" id="dRes">去大螢幕揭曉 <span class="ar">↗</span></button>' : unlocked || n >= N ? '<button class="btn pri" id="dRes">看我的方塊 <span class="ar">→</span></button>' : '<button class="btn sec" id="dHome">看圖鑑</button><button class="btn pri" id="dScan">繼續掃描 <span class="ar">→</span></button>'}</div></div>`;
+      <div class="big">${String(n).padStart(2, '0')} / ${String(N).padStart(2, '0')}<small>COLLECTED</small></div><p>${t('flavor', TYPES[ty].name, TYPES[ty].color === '#F3F2ED' ? '#4f8fdc' : TYPES[ty].color)}<br>${msg}</p>
+      <div class="row">${(unlocked || n >= N) && !S.shown ? `<button class="btn pri" id="dRes">${t('goReveal')} <span class="ar">↗</span></button>` : unlocked || n >= N ? `<button class="btn pri" id="dRes">${t('seeMine')} <span class="ar">→</span></button>` : `<button class="btn sec" id="dHome">${t('seeBook')}</button><button class="btn pri" id="dScan">${t('keepScan')} <span class="ar">→</span></button>`}</div></div>`;
     const dc = $('#dcv').getContext('2d'); let t0 = performance.now(); (function a() { if (!$('#dcv')) return; dc.clearRect(0, 0, 300, 300); drawType(dc, ty, (performance.now() - t0) / 1000, 150, 150, 110); requestAnimationFrame(a); })();
     burst(innerWidth / 2, innerHeight * 0.55, unlocked ? 160 : 70); if (unlocked) vib([60, 60, 120, 60, 200]);
     const close = () => { $('#mCollect').classList.remove('on'); busy = false; resumeScan(); refresh(tg.id); };
@@ -348,15 +365,15 @@ function answer(tg, i, b) {
 let mindar = null, arT = null;
 async function startAR() {
   const mt = TARGETS.filter((t) => t.mind != null);
-  if (!mt.length) { toast('還沒有可以掃描的辨識檔'); return; }
+  if (!mt.length) { toast(t('noMind')); return; }
   if (mindar) { show(null); return; }
-  if (!window.isSecureContext || !navigator.mediaDevices) { startFail('這個網址不能開相機（要 https 開頭的網址）'); return; }
-  if (/Line\/|FBAN|FBAV|Instagram/i.test(navigator.userAgent)) { startFail('你在 LINE／IG／FB 裡面開的，這裡通常不能開相機。<small>請按右上角「⋯」→「用預設瀏覽器開啟」，改用 Safari 或 Chrome。</small>'); return; }
-  $('#startErr').classList.remove('on'); $('#go').disabled = true; $('#go').textContent = '啟動中…'; $('#toScan').disabled = true; $('#toScan').textContent = '開啟相機中…';
+  if (!window.isSecureContext || !navigator.mediaDevices) { startFail(t('notHttps')); return; }
+  if (/Line\/|FBAN|FBAV|Instagram/i.test(navigator.userAgent)) { startFail(t('inApp')); return; }
+  $('#startErr').classList.remove('on'); $('#go').disabled = true; $('#go').textContent = t('starting'); $('#toScan').disabled = true; $('#toScan').textContent = t('opening');
   try {
     const THREE = await import('three'); const { MindARThree } = await import('mindar-image-three');
     $('#ar').classList.add('on'); $('#ar').innerHTML = '';
-    mindar = new MindARThree({ container: $('#ar'), imageTargetSrc: Q.get('mind') || './targets.mind?v=1204t', uiLoading: 'no', uiScanning: 'no', uiError: 'no', filterMinCF: 0.001, filterBeta: 50, warmupTolerance: 3, missTolerance: 8 });
+    mindar = new MindARThree({ container: $('#ar'), imageTargetSrc: Q.get('mind') || './targets.mind?v=1207a', uiLoading: 'no', uiScanning: 'no', uiError: 'no', filterMinCF: 0.001, filterBeta: 50, warmupTolerance: 3, missTolerance: 8 });
     const { renderer, scene, camera } = mindar; renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
     const ix = (t) => [].concat(t.mind); const maxIdx = Math.max(...mt.flatMap(ix)); const anchors = []; ANCH = anchors;
     for (let k = 0; k <= maxIdx; k++) {
@@ -374,8 +391,8 @@ async function startAR() {
         if (A.t > 2.2 && !A.done) { A.done = true; collect(A.tg); setTimeout(() => (A.done = false), 4000); } }
       renderer.render(scene, camera); });
   } catch (e) { console.error(e); stopAR();
-    const n = e && e.name; startFail(n === 'NotAllowedError' || /Permission/i.test(e && e.message) ? '相機權限被拒絕了。<small>到瀏覽器的網站設定把相機改成「允許」，再重新整理。</small>' : '相機開不起來：' + (e.message || n) + '<small>關掉其他用到相機的 App 後再試一次。</small>'); }
-  $('#toScan').disabled = false; $('#go').disabled = false; $('#go').textContent = '開啟相機 START AR'; refresh();
+    const n = e && e.name; startFail(n === 'NotAllowedError' || /Permission/i.test(e && e.message) ? t('denied') : t('camFail', e.message || n)); }
+  $('#toScan').disabled = false; $('#go').disabled = false; $('#go').textContent = t('go'); refresh();
 }
 /* 自動浮出效果：板子上的插圖（fx/<名字>/ 去背圖層）從板面浮起來＋橘藍錯位＋3D 小方塊＋名牌 */
 function popFX(THREE, root, name, tg) {
@@ -384,8 +401,8 @@ function popFX(THREE, root, name, tg) {
   let asked = false;
   G.userData.tick = (t) => { if (!asked) { asked = true; load(); } if (!st.ready) return; if (st.t0 == null || t < st.last) st.t0 = st.t0 == null ? t : 0; st.last = t; tickFX(st, t - st.t0); };   // 第一次掃到才載入圖層
   const tl = new THREE.TextureLoader(), base = './fx/' + name + '/';
-  const tex = (f) => new Promise((ok) => tl.load(base + f + '?v=1204t', (x) => { x.colorSpace = THREE.SRGBColorSpace; x.anisotropy = 4; ok(x); }, undefined, () => ok(null)));
-  const load = () => fetch(base + 'fx.json?v=1204t', { cache: 'no-store' }).then((r) => r.json()).then(async (J) => {
+  const tex = (f) => new Promise((ok) => tl.load(base + f + '?v=1207a', (x) => { x.colorSpace = THREE.SRGBColorSpace; x.anisotropy = 4; ok(x); }, undefined, () => ok(null)));
+  const load = () => fetch(base + 'fx.json?v=1207a', { cache: 'no-store' }).then((r) => r.json()).then(async (J) => {
     const asp = J.H / J.W; st.asp = asp;
     const cov = null;   // 不放白色底板，只讓圖層浮起來
     if (cov) { st.cover = new THREE.Mesh(new THREE.PlaneGeometry(1, asp), new THREE.MeshBasicMaterial({ map: cov, transparent: true, opacity: 0, depthWrite: false })); st.cover.position.z = 0.002; st.cover.renderOrder = 1; G.add(st.cover); }
@@ -413,7 +430,7 @@ function popFX(THREE, root, name, tg) {
     X.fillStyle = '#FF9505'; X.fillRect(0, 0, 10, 220);
     X.font = '700 34px "Space Mono",Consolas,monospace'; X.fillStyle = '#FF9505'; X.fillText(`NO.${no} / ${String(TARGETS.length).padStart(2, '0')}`, 44, 66);
     X.fillStyle = '#8c919c'; X.textAlign = 'right'; X.fillText('LIGHT CUBE', 990, 66); X.textAlign = 'left';
-    X.font = '900 84px "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif'; X.fillStyle = '#F4F2EC'; X.fillText(tg.name.replace('・', ' '), 40, 172);
+    X.font = '900 84px "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif'; X.fillStyle = '#F4F2EC'; { const nm = tg.name.replace('・', ' ').replace(' · ', ' '); let fs = 84; while (fs > 40 && X.measureText(nm).width > X.canvas.width - 80) { fs -= 4; X.font = `900 ${fs}px "Noto Sans TC","Noto Sans JP","PingFang TC",sans-serif`; } X.fillText(nm, 40, 172); }
     const tt = new THREE.CanvasTexture(c); tt.colorSpace = THREE.SRGBColorSpace;
     st.tag = new THREE.Mesh(new THREE.PlaneGeometry(0.78, 0.78 * 220 / 1024), new THREE.MeshBasicMaterial({ map: tt, transparent: true, opacity: 0, depthWrite: false })); st.tag.renderOrder = 30; G.add(st.tag);
     st.ready = true;
@@ -519,8 +536,8 @@ setInterval(async () => {
     else if (window.jsQR) { const k = Math.min(1, 480 / v.videoWidth); qrCv.width = v.videoWidth * k; qrCv.height = v.videoHeight * k; qrX.drawImage(v, 0, 0, qrCv.width, qrCv.height); const r = jsQR(qrX.getImageData(0, 0, qrCv.width, qrCv.height).data, qrCv.width, qrCv.height); txt = r && r.data; } } catch (e) {}
   const m = txt && /[?&]pair=([A-Za-z0-9]+)/.exec(txt);
   if (m && m[1] !== qrLast) {
-    if (!resultType(S)) { if (Date.now() - qrNag > 6000) { qrNag = Date.now(); toast(`這是大螢幕的 QR！再收集 ${need() - count(S)} 塊就能來這裡揭曉`, 3500); } }
-    else if (S.shown) { if (Date.now() - qrNag > 8000) { qrNag = Date.now(); toast('你的方塊已經在大螢幕揭曉過了，每支手機只能揭曉一次', 3500); } }
+    if (!resultType(S)) { if (Date.now() - qrNag > 6000) { qrNag = Date.now(); toast(t('qrMore', need() - count(S)), 3500); } }
+    else if (S.shown) { if (Date.now() - qrNag > 8000) { qrNag = Date.now(); toast(t('once'), 3500); } }
     else { qrLast = m[1]; vib(40); await pair(m[1]); }
   }
   qrBusy = false;
@@ -537,9 +554,9 @@ function showResult() {
   RT = resultType(S); if (!RT) return; S.seen = 1; save(S);
   const T = TYPES[RT], sc = scores(S), mx = Math.max(...Object.values(sc), 1);
   $('#rName').textContent = T.name; $('#rName').dataset.t = T.name; $('#rRole').textContent = T.role;
-  $('#rLine').textContent = '「' + T.line + '」'; $('#rDesc').textContent = T.desc;
+  $('#rLine').textContent = t('quote', T.line); $('#rDesc').textContent = T.desc;
   $('#rChips').innerHTML = T.traits.map((x) => `<span>${x}</span>`).join(''); $('#rChips').style.color = T.color === '#F3F2ED' ? '#F4F2EC' : T.color;
-  $('#rBuddy').innerHTML = `<span class="mono">BUDDY</span><span>最合拍的夥伴是 <b>${TYPES[T.buddy].name}</b>（${TYPES[T.buddy].role}），一起看主光雕吧。</span>`;
+  $('#rBuddy').innerHTML = `<span class="mono">BUDDY</span><span>${t('buddy', TYPES[T.buddy].name, TYPES[T.buddy].role)}</span>`;
   $('#rBars').innerHTML = '<div class="en">YOUR LIGHT MIX</div>' + TYPE_ORDER.map((k) => `<div><span>${TYPES[k].name}</span><i><u data-w="${(sc[k] / mx) * 100}%" style="background:${TYPES[k].color}"></u></i></div>`).join('');
   $('#result').classList.remove('on'); show(null); setTimeout(() => { show('result'); $('#result').scrollTop = 0; $('#rBars').querySelectorAll('u').forEach((u) => (u.style.width = u.dataset.w)); const g = $('#rName'); setTimeout(() => { g.classList.remove('glitch'); void g.offsetWidth; g.classList.add('glitch'); }, 700); burst(innerWidth / 2, innerHeight * 0.3, 140, [T.color, T.color2, '#FFFFFF']); vib([40, 40, 80]); }, 60);
 }
@@ -548,25 +565,25 @@ function showResult() {
 async function showWall() {
   const url = await wallpaper(S, RT); $('#wallImg').src = url; $('#wallDl').href = url;
   const ios = /iPhone|iPad/.test(navigator.userAgent);
-  $('#wallHint').innerHTML = (ios ? '長按圖片 →「加入照片」，再到 設定 › 背景圖片 換上。' : '按「下載」存到手機，再到 設定 › 桌布 換上。') + (count(S) >= TARGETS.length ? '<br>全部收集的金框限定版' : `<br>收集全部 ${TARGETS.length} 塊，可以換成金框限定版。`);
+  $('#wallHint').innerHTML = (ios ? t('wallIos') : t('wallAnd')) + (count(S) >= TARGETS.length ? t('wallGold') : t('wallAll', TARGETS.length));
   $('#mWall').classList.add('on');
 }
 
 /* ---------- 連大螢幕 ---------- */
 async function pair(code) {
-  if (!resultType(S)) { toast(`還要再收集 ${need() - count(S)} 塊才能上大螢幕`, 3000); return; }
-  if (S.shown) { toast('你的方塊已經在大螢幕揭曉過了，每支手機只能揭曉一次', 3500); return; }   // 一支手機只能上大螢幕一次
+  if (!resultType(S)) { toast(t('needScreen', need() - count(S)), 3000); return; }
+  if (S.shown) { toast(t('once'), 3500); return; }   // 一支手機只能上大螢幕一次
   const first = !S.shown;
   try { await sendToScreen(code, S); }
-  catch (e) { if (!Q.has('demo')) { toast('傳送失敗，請再掃一次大螢幕', 3500); return; } toast('（測試模式）沒有連上中繼站，直接揭曉', 2500); }
-  vib([50, 50, 150]); toast(first ? '揭曉中…抬頭看大螢幕！' : '已傳到大螢幕，抬頭看！', 5000); if (!first) qrLast = ''; burst(innerWidth / 2, innerHeight * 0.4, 120);
+  catch (e) { if (!Q.has('demo')) { toast(t('sendFail'), 3500); return; } toast(t('demoSend'), 2500); }
+  vib([50, 50, 150]); toast(first ? t('revealing') : t('sent'), 5000); if (!first) qrLast = ''; burst(innerWidth / 2, innerHeight * 0.4, 120);
   S.shown = 1; S.lastSend = Date.now(); save(S); refresh(); if (first) setTimeout(showResult, 7000);   // 大螢幕先揭曉，7 秒後手機才出現結果
 }
 let qrStream = null, qrLoop = 0;
 async function scanQR() {
   $('#qrv').classList.add('on'); $('#close').classList.add('on');
   try { qrStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false }); }
-  catch (e) { toast('相機開不起來', 3000); stopQR(); return; }
+  catch (e) { toast(t('camErr'), 3000); stopQR(); return; }
   const v = $('#qrVideo'); v.srcObject = qrStream; await v.play();
   let det = null; if ('BarcodeDetector' in window) { try { det = new BarcodeDetector({ formats: ['qr_code'] }); } catch (e) {} }
   if (!det && !window.jsQR) await new Promise((r) => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js'; s.onload = r; s.onerror = r; document.head.appendChild(s); });
@@ -582,11 +599,11 @@ function stopQR() { qrLoop++; if (qrStream) qrStream.getTracks().forEach((t) => 
 /* ---------- 按鈕 ---------- */
 $('#toScan').onclick = startAR;
 $('#close').onclick = () => stopQR();
-function myCube() { if (S.shown) { showResult(); return; } if (!resultType(S)) { toast(`還要再收集 ${need() - count(S)} 塊`, 2500); return; }
-  toast('走到大螢幕前面，用相機對準螢幕上的 QR，就會揭曉！', 4500); if (mindar) show(null); else startAR(); }
+function myCube() { if (S.shown) { showResult(); return; } if (!resultType(S)) { toast(t('needMore', need() - count(S)), 2500); return; }
+  toast(t('goScreen'), 4500); if (mindar) show(null); else startAR(); }
 $('#toBook').onclick = () => show('home');
 $('#resetBtn').onclick = () => $('#mReset').classList.add('on'); $('#resetNo').onclick = () => $('#mReset').classList.remove('on');
-$('#resetYes').onclick = () => { localStorage.removeItem('lightcube_v2'); S = load(); RT = null; $('#mReset').classList.remove('on'); refresh(); show('home'); toast('進度已重置，重新開始收集吧！', 3000); vib(30); }; $('#toReveal').onclick = myCube;
+$('#resetYes').onclick = () => { localStorage.removeItem('lightcube_v2'); S = load(); RT = null; $('#mReset').classList.remove('on'); refresh(); show('home'); toast(t('resetDone'), 3000); vib(30); }; $('#toReveal').onclick = myCube;
 $('#startGo').onclick = startAR; $('#go').onclick = startAR; $('#goBook').onclick = () => { $('#start').classList.add('off'); show('home'); }; $('#startBook').onclick = () => { $('#startErr').classList.remove('on'); show('home'); };
 $('#toResult').onclick = myCube;
 $('#back').onclick = () => { show('home'); refresh(); };
@@ -598,8 +615,8 @@ if (Q.has('demo')) { $('#demo').hidden = false; $('#demoBtns').innerHTML = TARGE
 buildGrid(); refresh();
 setInterval(() => document.querySelectorAll('.view.on .gt').forEach((g) => { g.classList.remove('glitch'); void g.offsetWidth; g.classList.add('glitch'); }), 4200);
 const pc = Q.get('pair'); if (pc) { history.replaceState(null, '', location.pathname + (Q.has('demo') ? '?demo' : ''));
-  if (resultType(S)) { $('#start').classList.add('off'); if (S.shown) { showResult(); toast('你的方塊已經在大螢幕揭曉過了，每支手機只能揭曉一次', 4000); } else { show('home'); pair(pc); } }   // 已解鎖：直接揭曉
-  else { toast(count(S) ? `再收集 ${need() - count(S)} 塊，就能回來大螢幕揭曉` : '歡迎！先用相機收集展場裡的方塊吧', 4500); startAR(); } }   // 還沒資料／還沒解鎖：直接進 AR 相機
+  if (resultType(S)) { $('#start').classList.add('off'); if (S.shown) { showResult(); toast(t('once'), 4000); } else { show('home'); pair(pc); } }   // 已解鎖：直接揭曉
+  else { toast(count(S) ? t('comeBack', need() - count(S)) : t('welcome'), 4500); startAR(); } }   // 還沒資料／還沒解鎖：直接進 AR 相機
 else if (Q.has('demo')) { $('#start').classList.add('off'); show('home'); }
 // 其他情況：先顯示開頭畫面（跟原本 AR 一樣按「開啟相機」）
 </script>
