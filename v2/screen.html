@@ -10,9 +10,9 @@ canvas{display:block}
 <div id="fs">F 全螢幕</div>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <script type="module">
-import { TYPES, TYPE_ORDER, TARGETS } from './config.js?v=1207a';
-import { drawType, drawBg, waitForPhone, getStats, pcube, PT, PB, PW } from './core.js?v=1207a';
-import { SCREEN, typeIn } from './i18n.js?v=1207a';
+import { TYPES, TYPE_ORDER, TARGETS } from './config.js?v=1207b';
+import { drawType, drawBg, waitForPhone, getStats, pcube, PT, PB, PW } from './core.js?v=1207b';
+import { SCREEN, typeIn } from './i18n.js?v=1207b';
 // 大螢幕不能點：待機畫面 中→EN→日 輪播；揭曉時用那支手機的語言
 const LCYC = 9, SLANGS = ['zh', 'en', 'ja'];
 const slang = (t) => SLANGS[Math.floor(Math.max(0, t) / LCYC) % 3], lphase = (t) => Math.max(0, t) % LCYC;
