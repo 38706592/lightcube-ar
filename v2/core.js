@@ -1,6 +1,6 @@
 /* 共用：進度存檔、算人格、人格動畫、手機桌布、中繼站 */
-import { TARGETS, TYPES, TYPE_ORDER, QUESTIONS, UNLOCK, RELAY } from './config.js?v=1207d';
-import { LANG, t as tr } from './i18n.js?v=1207d';
+import { TARGETS, TYPES, TYPE_ORDER, QUESTIONS, UNLOCK, RELAY } from './config.js?v=1210a';
+import { LANG, t as tr } from './i18n.js?v=1210a';
 
 const KEY = 'lightcube_v2';
 export const need = () => Math.min(UNLOCK, TARGETS.length);
@@ -192,11 +192,12 @@ export async function wallpaper(s, type) {
 }
 
 /* ---------- 中繼站 ---------- */
-const API = (p) => (RELAY || '') + '/api/' + p;
+const API = (p) => ((/^(localhost|127\.)/.test(location.hostname) ? '' : RELAY) || '') + '/api/' + p;   // 本機測試用 v2_server.cjs 的 /api
 export async function sendToScreen(code, s) {
   const type = resultType(s); if (!type) throw new Error('locked');
   const body = { type, n: count(s), total: TARGETS.length, sc: scores(s), lang: LANG };
   const r = await fetch(API('send?c=' + encodeURIComponent(code)), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+  if (r.status === 409) { const e = new Error('taken'); e.taken = 1; throw e; }   // 別人先掃到了
   if (!r.ok) throw new Error('send ' + r.status); return body;
 }
 export async function waitForPhone(code, signal) {

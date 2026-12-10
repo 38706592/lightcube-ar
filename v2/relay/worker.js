@@ -16,7 +16,7 @@ export default {
 };
 
 export class Hub {
-  constructor(state) { this.state = state; this.waiters = new Map(); this.held = new Map(); }
+  constructor(state) { this.state = state; this.waiters = new Map(); this.held = new Map(); this.used = new Map(); }   // used：已經有人搶先掃到的 QR（一張 QR 只給第一個人）
   async fetch(req) {
     const u = new URL(req.url), c = (u.searchParams.get('c') || '').toUpperCase().slice(0, 12);
     const day = new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10);   // 台灣日期
@@ -35,6 +35,9 @@ export class Hub {
       let v; try { v = await req.json(); } catch (e) { return json(400, { err: 'bad' }); }
       if (!TYPES.includes(v.type)) return json(400, { err: 'type' });
       const o = { type: v.type, n: Math.max(0, Math.min(99, +v.n || 0)), total: Math.max(0, Math.min(99, +v.total || 0)), lang: ['zh', 'en', 'ja'].includes(v.lang) ? v.lang : 'zh' };
+      const now = Date.now(); for (const [k, e] of this.used) if (e < now) this.used.delete(k);
+      if (this.used.has(c)) return json(409, { taken: 1 });   // 別人先掃到這張 QR：這支手機不算，等大螢幕出現新 QR 再掃
+      this.used.set(c, now + 600000);
       const key = 's:' + day, s = (await this.state.storage.get(key)) || {}; s[o.type] = (s[o.type] || 0) + 1; await this.state.storage.put(key, s);
       const w = this.waiters.get(c); if (w) { this.waiters.delete(c); w(o); } else this.held.set(c, { v: o, exp: Date.now() + 120000 });
       return json(200, { ok: 1 });

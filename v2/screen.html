@@ -10,9 +10,9 @@ canvas{display:block}
 <div id="fs">F 全螢幕</div>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <script type="module">
-import { TYPES, TYPE_ORDER, TARGETS } from './config.js?v=1207d';
-import { drawType, drawBg, waitForPhone, getStats, pcube, PT, PB, PW, watchVersion } from './core.js?v=1207d';
-import { SCREEN, typeIn } from './i18n.js?v=1207d';
+import { TYPES, TYPE_ORDER, TARGETS } from './config.js?v=1210a';
+import { drawType, drawBg, waitForPhone, getStats, pcube, PT, PB, PW, watchVersion } from './core.js?v=1210a';
+import { SCREEN, typeIn } from './i18n.js?v=1210a';
 // 大螢幕不能點：待機畫面 中→EN→日 輪播；揭曉時用那支手機的語言
 const LCYC = 9, SLANGS = ['zh', 'en', 'ja'];
 const slang = (t) => SLANGS[Math.floor(Math.max(0, t) / LCYC) % 3], lphase = (t) => Math.max(0, t) % LCYC;
@@ -22,6 +22,7 @@ function fitF(txt, weight, size, maxW, fam) { let z = size; X.font = `${weight} 
 const cv = document.getElementById('c'), X = cv.getContext('2d'), W = 1080, H = 1920;
 const Fm = '"Space Mono",Consolas,monospace', F = '"Microsoft JhengHei","Noto Sans TC","Noto Sans JP","Yu Gothic",sans-serif', OR = '#FF9505', BL = '#2660A4', CR = '#F3F2ED';
 const Q = new URLSearchParams(location.search);
+const RAF = Q.has('tick') ? (f) => setTimeout(() => f(performance.now()), 33) : requestAnimationFrame;   // ?tick：測試用（背景分頁也照樣跑動畫）
 const APP = Q.get('app') || new URL('./index.html', location.href).href;   // 手機端網址（QR 會指向這裡）
 const SHOW = 12, SHOW_BUSY = 8, QMAX = 4;   // 每位觀眾的結果畫面秒數（排隊時縮短）；最多排 4 位。大螢幕自己播完就回首頁，手機只能「送出一次揭曉」
 function fit() { const k = Math.min(innerWidth / W, innerHeight / H); cv.style.width = W * k + 'px'; cv.style.height = H * k + 'px'; cv.style.margin = `${(innerHeight - H * k) / 2}px auto 0`; }
@@ -43,7 +44,7 @@ function newCode() {
 async function listen() {
   if (ctrl) ctrl.abort(); ctrl = new AbortController(); const my = code;
   while (my === code) {
-    try { const r = await waitForPhone(my, ctrl.signal); if (r && my === code) { got(r); newCode(); return; } }
+    try { const r = await waitForPhone(my, ctrl.signal); if (r && my === code) { got(r); code = ''; qrImg = null; return; } }   // 揭曉中不出新 QR，播完才換下一張
     catch (e) { if (e.name === 'AbortError') return; await new Promise((r) => setTimeout(r, 2000)); }
   }
 }
@@ -51,7 +52,7 @@ function got(r) { if (!TYPES[r.type]) return; stats[r.type] = (stats[r.type] || 
 async function pullStats() { const s = await getStats(); if (s) stats = s; }
 pullStats(); setInterval(pullStats, 30000);
 // 網站有新版：沒有人在揭曉、也沒人排隊時自動重新整理
-watchVersion('1207d', () => !cur && !queue.length, 60000);
+watchVersion('1210a', () => !cur && !queue.length, 60000);
 newCode(); if (Q.has('debug')) window.__code = () => code;
 
 /* ---------- 畫面 ---------- */
@@ -134,12 +135,12 @@ function frame(now) {
   const t = (now - T0) / 1000, dt = (now - last) / 1000; last = now;
   drawBg(X, W, H, t);
   if (!cur && queue.length) { cur = queue.shift(); cur.len = queue.length ? SHOW_BUSY : SHOW; curT = 0; }
-  if (cur) { curT += dt; X.globalAlpha = Math.max(0.15, 1 - ease(curT / 0.8)); idle(t); X.globalAlpha = 1; reveal(curT, cur); if (curT > cur.len) cur = null; }
+  if (cur) { curT += dt; X.globalAlpha = Math.max(0.15, 1 - ease(curT / 0.8)); idle(t); X.globalAlpha = 1; reveal(curT, cur); if (curT > cur.len) { cur = null; if (!queue.length && !code) newCode(); } }
   else idle(t);
   for (let i = P.length - 1; i >= 0; i--) { const p = P[i]; p.x += p.vx; p.y += p.vy; p.vy += 0.35; p.vx *= 0.985; p.l -= 0.008; if (p.l <= 0) { P.splice(i, 1); continue; } X.globalAlpha = p.l; X.fillStyle = p.c; X.fillRect(p.x, p.y, p.r, p.r); }
   X.globalAlpha = 1; if (flash > 0) { X.fillStyle = `rgba(255,255,255,${flash * 0.6})`; X.fillRect(0, 0, W, H); flash -= 0.05; }
-  requestAnimationFrame(frame);
+  RAF(frame);
 }
-requestAnimationFrame(frame);
+RAF(frame);
 </script>
 </body></html>
